@@ -12,6 +12,7 @@ type RankingItem = {
   total?: number | string
   acertos?: unknown[]
   photo_file_id?: string
+  photo_url?: string
 }
 
 type RankingApiResponse = {
@@ -53,16 +54,18 @@ function getTotalAcertos(player: RankingItem) {
 
 function Avatar({ player, podium = false }: { player: RankingItem; podium?: boolean }) {
   const name = getName(player)
+  const playerId = getPlayerId(player)
   const [failed, setFailed] = useState(false)
   const className = `${styles.avatar} ${podium ? styles.podiumAvatar : styles.listAvatar}`
 
-  if (player.photo_file_id && !failed) {
+  if (playerId && !failed) {
     return (
       <img
         className={className}
-        src={`/api/avatar?file_id=${encodeURIComponent(player.photo_file_id)}`}
+        src={`/api/avatar?uid=${encodeURIComponent(playerId)}`}
         alt={`Foto de ${name}`}
         draggable={false}
+        loading="lazy"
         onContextMenu={(event) => event.preventDefault()}
         onError={() => setFailed(true)}
       />
@@ -118,7 +121,7 @@ export default function RankingClient() {
   }, [ranking])
 
   const filteredRanking = useMemo(() => {
-    let result = filterType === "top10" ? sortedRanking.slice(0, 10) : [...sortedRanking]
+    const result = filterType === "top10" ? sortedRanking.slice(0, 10) : [...sortedRanking]
     const term = search.trim().toLowerCase()
     if (!term) return result
     return result.filter((player) => getName(player).toLowerCase().includes(term))
@@ -132,9 +135,7 @@ export default function RankingClient() {
 
   return (
     <div className={styles.root}>
-      <button className={styles.menuButton} onClick={() => setIsSidebarOpen(true)} aria-label="Abrir menu">
-        ☰
-      </button>
+      <button className={styles.menuButton} onClick={() => setIsSidebarOpen(true)} aria-label="Abrir menu">☰</button>
 
       {isSidebarOpen && (
         <div className={styles.overlay} onClick={() => setIsSidebarOpen(false)}>
@@ -154,21 +155,9 @@ export default function RankingClient() {
       )}
 
       <section className={styles.statsGrid}>
-        <div className={styles.statCard}>
-          <span className={styles.statIcon}>👥</span>
-          <strong className={styles.statNumber}>{totalJogadores}</strong>
-          <span className={styles.statLabel}>Jogadores</span>
-        </div>
-        <div className={styles.statCard}>
-          <span className={styles.statIcon}>🏆</span>
-          <strong className={styles.statNumber}>{pontosSomados}</strong>
-          <span className={styles.statLabel}>Pontos</span>
-        </div>
-        <div className={styles.statCard}>
-          <span className={styles.statIcon}>🎯</span>
-          <strong className={styles.statNumber}>{acertosRegistrados}</strong>
-          <span className={styles.statLabel}>Acertos</span>
-        </div>
+        <div className={styles.statCard}><span className={styles.statIcon}>👥</span><strong className={styles.statNumber}>{totalJogadores}</strong><span className={styles.statLabel}>Jogadores</span></div>
+        <div className={styles.statCard}><span className={styles.statIcon}>🏆</span><strong className={styles.statNumber}>{pontosSomados}</strong><span className={styles.statLabel}>Pontos</span></div>
+        <div className={styles.statCard}><span className={styles.statIcon}>🎯</span><strong className={styles.statNumber}>{acertosRegistrados}</strong><span className={styles.statLabel}>Acertos</span></div>
       </section>
 
       <section className={styles.panel}>
@@ -197,29 +186,13 @@ export default function RankingClient() {
         )}
 
         <div className={styles.filters}>
-          <button
-            className={`${styles.filterButton} ${filterType === "todos" ? styles.filterButtonActive : ""}`}
-            onClick={() => setFilterType("todos")}
-          >
-            📋 Todos
-          </button>
-          <button
-            className={`${styles.filterButton} ${filterType === "top10" ? styles.filterButtonActive : ""}`}
-            onClick={() => setFilterType("top10")}
-          >
-            🔥 Top 10
-          </button>
+          <button className={`${styles.filterButton} ${filterType === "todos" ? styles.filterButtonActive : ""}`} onClick={() => setFilterType("todos")}>📋 Todos</button>
+          <button className={`${styles.filterButton} ${filterType === "top10" ? styles.filterButtonActive : ""}`} onClick={() => setFilterType("top10")}>🔥 Top 10</button>
         </div>
 
         <div className={styles.searchBox}>
           <span className={styles.searchIcon}>🔎</span>
-          <input
-            className={styles.searchInput}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Buscar jogador..."
-            aria-label="Buscar jogador"
-          />
+          <input className={styles.searchInput} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar jogador..." aria-label="Buscar jogador" />
         </div>
 
         <div className={styles.list}>
@@ -241,10 +214,7 @@ export default function RankingClient() {
                     <strong className={styles.playerName}>{getName(player)}</strong>
                     <span className={styles.playerHint}>Toque para ver acertos</span>
                   </div>
-                  <div className={styles.scoreBox}>
-                    <strong className={styles.scoreNumber}>{Number(player.pontos) || 0}</strong>
-                    <span className={styles.scoreText}>pts</span>
-                  </div>
+                  <div className={styles.scoreBox}><strong className={styles.scoreNumber}>{Number(player.pontos) || 0}</strong><span className={styles.scoreText}>pts</span></div>
                 </a>
               )
             })
