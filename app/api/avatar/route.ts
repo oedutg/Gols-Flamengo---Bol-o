@@ -149,6 +149,11 @@ export async function GET(request: NextRequest) {
   const uid = request.nextUrl.searchParams.get("uid") || ""
   const directFileId = request.nextUrl.searchParams.get("file_id") || ""
 
+  if (directFileId.startsWith("http")) {
+    const directResponse = await serveImageStream(directFileId)
+    if (directResponse) return directResponse
+  }
+
   let fileId = directFileId
   let photoUrl = ""
   let name = "Torcedor"
