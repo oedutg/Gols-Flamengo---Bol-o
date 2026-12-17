@@ -9,7 +9,6 @@ import {
   Sun,
   Moon,
   Send,
-  ShieldCheck,
   Bot,
   MessageCircle,
   ThumbsUp,
@@ -683,14 +682,6 @@ export default function Home() {
                   description="Jogos e clubes salvos neste aparelho"
                   icon={<Star size={21} />}
                   onClick={() => go("saved")}
-                />
-              </MenuCard>
-              <MenuCard title="Gestão">
-                <MenuRow
-                  title="Administração"
-                  description="Cadastro e edição de partidas"
-                  icon={<ShieldCheck size={21} />}
-                  onClick={() => location.assign("/admin")}
                 />
               </MenuCard>
             </div>

@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto"
 import { NextResponse } from "next/server"
 import { createClient } from "@vercel/kv"
 
@@ -18,56 +19,56 @@ const cacheHeaders = {
   'Expires': '0',
 }
 
+const key = "flamengo:agenda:bot:v1"
+
 export async function GET() {
   try {
-    const dadosSalvos = await kv.get("dados_config_bolao")
-    
-    // Se não houver dados salvos no banco, retorna null em vez de dados mocados antigos.
-    // Isso ativa o estado de carregamento/aviso no frontend sem dar a piscada ("flicker").
-    if (!dadosSalvos) {
-      return NextResponse.json(null, { headers: cacheHeaders })
-    }
-
-    return NextResponse.json(dadosSalvos, { headers: cacheHeaders })
+    const state = await kv.get<{ data: unknown }>(key)
+    const schedule = state ? state.data : await kv.get("dados_config_bolao")
+    return NextResponse.json(schedule ?? null, { headers: cacheHeaders })
   } catch {
-    // Em caso de erro na conexão com o banco, também retorna null por segurança
-    return NextResponse.json(null, { headers: cacheHeaders })
+    return NextResponse.json({ ok: false }, { status: 503, headers: cacheHeaders })
   }
 }
 
+// Only the Telegram backend signs snapshots. No browser password or session.
+function verify(text: string, request: Request) {
+  const secret = process.env.AGENDA_SYNC_SECRET || process.env.TELEGRAM_TOKEN
+  const signature = request.headers.get("x-fla-signature") || ""
+  if (!secret || !/^[a-f0-9]{64}$/.test(signature)) return false
+  const expected = createHmac("sha256", secret).update("flamengo:agenda:v1\n" + text).digest()
+  return timingSafeEqual(expected, Buffer.from(signature, "hex"))
+}
+
+function valid(g: Record<string,unknown>) {
+  if (!g || typeof g !== "object") return false
+  const fields = ["timeCasa","timeFora","data","campeonato","rodada","transmissao","logoCasaUrl","logoForaUrl","logoCampeonatoUrl"]
+  return Object.keys(g).every(k => fields.includes(k) && typeof g[k] === "string" && String(g[k]).length <= 500)
+    && Boolean(g.timeCasa && g.timeFora && g.campeonato)
+    && typeof g.data === "string" && Number.isFinite(Date.parse(g.data))
+    && fields.filter(k=>k.startsWith("logo")).every(k=>!g[k] || String(g[k]).startsWith("https://"))
+}
+
 export async function POST(request: Request) {
+  if (!request.headers.has("x-fla-signature")) return new Response(null,{status:403})
+  if (Number(request.headers.get("content-length") || 0) > 192000) return new Response(null,{status:413})
+  const text = await request.text()
+  if (text.length > 192000 || !verify(text,request)) return new Response(null,{status:403})
+  let body
+  try { body = JSON.parse(text) } catch { return new Response(null,{status:400}) }
+  if (!Number.isSafeInteger(body?.sent) || Math.abs(Date.now()-body.sent)>120000 ||
+      !Array.isArray(body.games) || body.games.length>60 || !body.games.every(valid))
+    return new Response(null,{status:400})
+  const [first,...proximos] = body.games
+  const value = JSON.stringify({ sent: body.sent, data:first ? {...first,proximos} : null })
   try {
-    const body = await request.json()
-    const senhaInformada = body.senha
-    const SENHA_MESTRE = process.env.ADMIN_PASSWORD
-
-    if (!SENHA_MESTRE || !senhaInformada || senhaInformada !== SENHA_MESTRE) {
-      return NextResponse.json({ ok: false, error: "Acesso negado. Credencial mestre inválida!" }, { status: 401 })
-    }
-
-    if (body.validarAcesso) {
-      return NextResponse.json({ ok: true, autorizado: true })
-    }
-
-    if (!body.timeCasa || !body.timeFora || !body.data) {
-      return NextResponse.json({ ok: false, error: "Campos obrigatórios ausentes." }, { status: 400 })
-    }
-    
-    const novosDados = {
-      timeCasa: body.timeCasa.toUpperCase().trim(),
-      logoCasaUrl: body.logoCasaUrl.trim(),
-      timeFora: body.timeFora.toUpperCase().trim(),
-      logoForaUrl: body.logoForaUrl.trim(),
-      data: body.data,
-      campeonato: body.campeonato?.trim() || "A definir",
-      rodada: body.rodada?.trim() || "",
-      transmissao: body.transmissao?.trim() || "A definir",
-      proximos: Array.isArray(body.proximos) ? body.proximos : []
-    }
-    
-    await kv.set("dados_config_bolao", novosDados)
-    return NextResponse.json({ ok: true })
-  } catch (e: any) {
-    return NextResponse.json({ ok: false, error: e.message }, { status: 500 })
+    const saved = await kv.eval(
+      `local old = redis.call('GET', KEYS[1])
+       if old and cjson.decode(old).sent >= tonumber(ARGV[1]) then return 0 end
+       redis.call('SET', KEYS[1], ARGV[2])
+       return 1`, [key], [String(body.sent),value])
+    return NextResponse.json({ok:saved===1},{status:saved===1?200:409})
+  } catch {
+    return NextResponse.json({ok:false},{status:503})
   }
 }

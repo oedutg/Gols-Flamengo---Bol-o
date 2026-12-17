@@ -2434,3 +2434,11 @@
 .arq-app .app-shell .menu-card .menu-card-switch i {
   box-sizing: border-box;
 }
+
+/* Match the safe area and mobile overscroll to the selected surface. */
+html:has(.arq-app[data-theme="dark"]),
+body:has(.arq-app[data-theme="dark"]) {
+  background: #151e28;
+  color-scheme: dark;
+}
+body:has(.arq-app)::before { display: none; }
