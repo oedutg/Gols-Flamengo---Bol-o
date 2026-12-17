@@ -1,391 +1,2436 @@
-body:has(.nacao) {
-  margin: 0;
-  padding: 0;
-  display: block;
-  background: none;
-}
-.nacao {
-  --fundo: #f0f1f4;
-  --papel: white;
-  --texto: #16181d;
-  --fraco: #616875;
-  --borda: #e4e6ea;
-  --cor: #bb1029;
-  background: var(--fundo);
-  color: var(--texto);
-  font:
-    15px/1.45 system-ui,
+/* Adapted from Bot-bolao staging: styles.css, features/ranking/ranking.css and interface.css. Scoped to the public home. */
+.arq-app {
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
     sans-serif;
-  min-height: 100dvh;
-  padding-bottom: calc(86px + env(safe-area-inset-bottom));
-  text-align: left;
-}
-.nacao.noite {
-  --fundo: #101114;
-  --papel: #1d2026;
-  --texto: #f7f8fa;
-  --fraco: #b3bcc8;
-  --borda: #32363f;
-  --cor: #ff7888;
   color-scheme: dark;
+  --bg: #151e28;
+  --panel: #202c38;
+  --soft: #283644;
+  --line: #344452;
+  --ink: #e8eff6;
+  --muted: #a3b1c1;
+  --accent: #6bc0f2;
+  --active: #254357;
+  --positive: #76dfb4;
+  --danger: #ff7085;
+  --dock: rgba(32, 44, 56, 0.96);
 }
-.nacao * {
+.arq-app[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f6f8;
+  --panel: #fff;
+  --soft: #e9eef3;
+  --line: #dbe3eb;
+  --ink: #142635;
+  --muted: #52697c;
+  --accent: #0876b2;
+  --active: #e2f0fa;
+  --positive: #087553;
+  --danger: #b61b42;
+  --dock: rgba(255, 255, 255, 0.96);
+}
+:where(.arq-app) * {
   box-sizing: border-box;
-  letter-spacing: normal;
 }
-.nacao :is(h1, h2, p, ol) {
-  margin: 0;
-}
-.nacao a,
-.nacao button {
-  color: var(--cor);
-  text-decoration: none;
-  cursor: pointer;
-}
-.nacao button {
-  background: none;
-  border: 0;
+:where(.arq-app) button,
+:where(.arq-app) input,
+:where(.arq-app) a {
   font: inherit;
 }
-.nacao header {
-  background: #141519;
-  color: white;
-  border-bottom: 4px solid #d21030;
+:where(.arq-app) button {
+  cursor: pointer;
+  border: 0;
+  color: inherit;
+  background: none;
 }
-.nacao .barra,
-.nacao main,
-.nacao footer {
-  width: min(100%, 1040px);
+:where(.arq-app) button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+:where(.arq-app) button:focus-visible,
+:where(.arq-app) a:focus-visible,
+:where(.arq-app) input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:where(.arq-app) a {
+  color: var(--accent);
+  text-decoration: none;
+}
+:where(.arq-app) svg {
+  flex: none;
+}
+:where(.arq-app) h1,
+:where(.arq-app) h2,
+:where(.arq-app) p {
+  margin: 0;
+}
+:where(.arq-app) small {
+  color: var(--muted);
+}
+.arq-app {
+  min-height: 100dvh;
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+}
+:where(.arq-app) .app-shell {
+  max-width: 720px;
   margin: auto;
-  padding: 0 16px;
+  min-height: 100dvh;
+  padding: 0 14px
+    calc(
+      100px +
+        max(
+          env(safe-area-inset-bottom, 0px),
+          var(--tg-content-safe-area-inset-bottom, 0px)
+        )
+    );
 }
-.nacao .barra,
-.nacao :is(.duelo, .clube, .tv, .acao, .linha, .resumo, .filtros, nav) {
+:where(.arq-app) .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 79px;
+  padding: 12px 0;
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 5;
+}
+:where(.arq-app) .brand {
+  font-size: 9px;
+  letter-spacing: 0.13em;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 5px;
+  font-weight: 800;
+  color: var(--muted);
 }
-.nacao .barra {
-  height: 70px;
-}
-.nacao h1 {
-  font:
-    900 28px/1 "Barlow Condensed",
-    sans-serif;
-  text-transform: uppercase;
-  letter-spacing: -0.5px;
-}
-.nacao h1:before {
-  content: "";
-  display: inline-block;
-  width: 22px;
-  height: 21px;
-  margin-right: 10px;
-  transform: skew(-14deg);
-  background: repeating-linear-gradient(#ed1735 0 5px, transparent 5px 8px);
-}
-.nacao .barra span {
-  font-size: 14px;
-  border-left: 1px solid #51535d;
-  padding-left: 12px;
-  color: #ddd;
-}
-.nacao .barra button {
-  margin-left: auto;
-  color: white;
-  width: 44px;
-  height: 44px;
+:where(.arq-app) .brand-mark {
+  font-size: 11px;
+  background: var(--accent);
+  color: var(--bg);
+  width: 17px;
+  height: 17px;
   display: grid;
   place-items: center;
+  border-radius: 5px;
+  letter-spacing: 0;
 }
-.nacao main {
+:where(.arq-app) .beta {
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  background: var(--active);
+  color: var(--accent);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+:where(.arq-app) .top h1 {
+  font-size: 29px;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  margin-top: 3px;
+  font-weight: 750;
+}
+:where(.arq-app) .top-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+:where(.arq-app) .top-actions button {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr);
-  gap: 24px;
-  align-items: start;
-  margin: 24px auto;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--ink);
+  border-radius: 50%;
 }
-.nacao .bloco {
-  border-radius: 16px;
-  background: var(--papel);
-  padding: 18px;
+:where(.arq-app) .top-actions button:not(:last-child) {
+  background: var(--soft);
+}
+:where(.arq-app) .avatar,
+:where(.arq-app) .crest {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 800;
+}
+:where(.arq-app) .avatar {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+:where(.arq-app) .crest {
+  width: 25px;
+  height: 25px;
+  border-radius: 5px;
+  background: transparent;
+}
+:where(.arq-app) .avatar img,
+:where(.arq-app) .crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+:where(.arq-app) .crest img {
+  object-fit: contain;
+}
+:where(.arq-app) .matches {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+:where(.arq-app) .search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  height: 43px;
+}
+:where(.arq-app) .search input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  outline: 0;
+  font-size: 14px;
+}
+:where(.arq-app) .search input::placeholder {
+  color: var(--muted);
+}
+:where(.arq-app) .league {
+  background: var(--panel);
+  border-radius: 15px;
+  overflow: hidden;
+}
+:where(.arq-app) .league-title {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 11px 12px;
+  background: var(--soft);
+  min-height: 48px;
+  font-size: 13px;
+  font-weight: 780;
+}
+:where(.arq-app) .league-title > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+:where(.arq-app) .league-title small {
+  display: block;
+  font-size: 10px;
+  margin-top: 2px;
+  font-weight: 500;
+}
+:where(.arq-app) .fixture {
+  padding: 11px 12px 7px;
+  border-bottom: 1px solid var(--line);
+}
+:where(.arq-app) .fixture:last-child {
+  border: 0;
+}
+:where(.arq-app) .fixture-main {
+  display: grid;
+  grid-template-columns: 65px minmax(0, 1fr) 15px;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 0;
+}
+:where(.arq-app) .fixture-time {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: flex-start;
+  border-right: 1px solid var(--line);
+  padding-right: 5px;
+  min-height: 51px;
+  justify-content: center;
+}
+:where(.arq-app) .fixture-time strong {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+:where(.arq-app) .fixture-time small {
+  font-size: 9px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--positive);
+}
+:where(.arq-app) .fixture-time .live {
+  color: var(--danger);
+}
+:where(.arq-app) .fixture-teams {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+:where(.arq-app) .fixture-teams > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+:where(.arq-app) .fixture-teams > div > span:not(.crest) {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+:where(.arq-app) .fixture-teams b {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+:where(.arq-app) .dock {
+  position: fixed;
+  bottom: calc(
+    10px +
+      max(
+        env(safe-area-inset-bottom, 0px),
+        var(--tg-content-safe-area-inset-bottom, 0px)
+      )
+  );
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 28px), 500px);
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--dock);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  padding: 5px;
+  box-shadow: 0 6px 25px #0002;
+  backdrop-filter: blur(15px);
+}
+:where(.arq-app) .dock button {
+  min-height: 53px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  border-radius: 21px;
+  color: var(--muted);
+}
+:where(.arq-app) .dock button[aria-current] {
+  background: var(--active);
+  color: var(--accent);
+}
+:where(.arq-app) .dock button small {
+  font-size: 10px;
+  color: inherit;
+  font-weight: 750;
+}
+:where(.arq-app) .dock button span {
+  display: grid;
+  place-items: center;
+  height: 26px;
+}
+:where(.arq-app) .notice {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+:where(.arq-app) .action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 42px;
+}
+@media (min-width: 600px) {
+  :where(.arq-app) .app-shell {
+    padding-inline: 24px;
+  }
+  :where(.arq-app) .fixture-main {
+    grid-template-columns: 90px minmax(0, 1fr) 20px;
+  }
+  :where(.arq-app) .fixture-teams > div > span:not(.crest) {
+    font-size: 15px;
+  }
+}
+@media (max-width: 340px) {
+  :where(.arq-app) .app-shell {
+    padding-inline: 9px;
+  }
+  :where(.arq-app) .top h1 {
+    font-size: 25px;
+  }
+  :where(.arq-app) .fixture-main {
+    grid-template-columns: 52px minmax(0, 1fr) 12px;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.arq-app) * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+:where(.arq-app) .dock {
+  bottom: calc(
+    12px +
+      max(
+        env(safe-area-inset-bottom, 0px),
+        var(--tg-content-safe-area-inset-bottom, 0px)
+      )
+  );
+}
+:where(.arq-app) .app-shell {
+  padding-bottom: calc(
+    112px +
+      max(
+        env(safe-area-inset-bottom, 0px),
+        var(--tg-content-safe-area-inset-bottom, 0px)
+      )
+  );
+}
+:where(.arq-app) .app-shell main {
+  padding-bottom: 12px;
+}
+:where(.arq-app) .dock {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+:where(.arq-app) .dock button small {
+  font-size: clamp(9px, 2.65vw, 11px);
+}
+:where(.arq-app) .dock button {
+  min-width: 0;
+}
+:where(.arq-app) .fixture-team-row > .crest {
+  margin-top: 1px;
+}
+:where(.arq-app) .fixture-team-name {
+  font-size: 13px;
+  font-weight: 680;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+:where(.arq-app) .fixture-team-row > b {
+  line-height: 25px;
+}
+@media (min-width: 600px) {
+  :where(.arq-app) .fixture-team-name {
+    font-size: 15px;
+  }
+}
+:where(.arq-app) .rank-segments {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  background: var(--soft);
+  border-radius: 13px;
+  padding: 4px;
+}
+:where(.arq-app) .rank-segments button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 37px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--muted);
+}
+:where(.arq-app) .rank-segments button[aria-pressed="true"] {
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: 0 1px 4px #0001;
+}
+.arq-app {
+  --surface-radius: 16px;
+  --control-radius: 12px;
+  --hairline: color-mix(in srgb, var(--line) 76%, transparent);
+  --surface-shadow: 0 3px 12px #00000012;
+  --focus-ring: var(--accent);
+}
+.arq-app[data-theme="light"] {
+  --surface-shadow: 0 3px 13px #17364c08;
+}
+:where(.arq-app) button {
+  touch-action: manipulation;
+}
+:where(.arq-app) button:not(:disabled),
+:where(.arq-app) a {
+  transition:
+    background-color 0.17s ease,
+    color 0.17s ease,
+    box-shadow 0.17s ease,
+    opacity 0.17s ease;
+}
+:where(.arq-app) button:focus-visible,
+:where(.arq-app) a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+:where(.arq-app) .top {
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 12px;
+  min-height: 74px;
+  z-index: 25;
+  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(16px);
+}
+:where(.arq-app) .top h1 {
+  font-size: 27px;
+  letter-spacing: -0.8px;
+}
+:where(.arq-app) .top-actions button {
+  width: 40px;
+  height: 40px;
+}
+:where(.arq-app) .brand {
+  letter-spacing: 0.12em;
+}
+:where(.arq-app) .brand-mark {
+  border-radius: 6px;
+}
+:where(.arq-app) .dock {
+  padding: 5px;
+  isolation: isolate;
+  border-radius: 23px;
+  box-shadow: 0 6px 26px #0003;
+  overflow: hidden;
+}
+:where(.arq-app) .dock:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 5px;
+  top: 5px;
+  bottom: 5px;
+  width: calc((100% - 10px) / 5);
+  border-radius: 18px;
+  background: var(--active);
+  transform: translateX(calc(var(--nav-index, 0) * 100%));
+  transition: transform 0.23s cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+:where(.arq-app) .dock button {
+  border-radius: 18px;
+  position: relative;
+  gap: 2px;
+}
+:where(.arq-app) .dock button[aria-current] {
+  background: transparent;
+}
+:where(.arq-app) .dock button[aria-current] span {
+  transform: translateY(-1px);
+}
+:where(.arq-app) .dock button small {
+  font-size: 10px;
+}
+:where(.arq-app) .dock button span {
+  transition: transform 0.2s ease;
+}
+:where(.arq-app) .search {
+  border-radius: var(--control-radius);
+  border: 1px solid var(--hairline);
+}
+:where(.arq-app) .league {
+  background: transparent;
+  overflow: visible;
+  border-radius: var(--surface-radius);
+}
+:where(.arq-app) .league-title {
+  border: 1px solid var(--hairline);
+  border-radius: var(--control-radius);
+  margin-bottom: 6px;
+  background: var(--soft);
+  min-height: 48px;
+}
+:where(.arq-app) .fixture,
+:where(.arq-app) .fixture:last-child {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: var(--surface-radius);
+  margin: 6px 0 8px;
+  padding: 13px 12px 8px;
+  box-shadow: var(--surface-shadow);
+}
+:where(.arq-app) .fixture-main {
+  grid-template-columns: 60px minmax(0, 1fr) 13px;
+  gap: 9px;
+}
+:where(.arq-app) .fixture-time {
+  min-height: 55px;
+  padding-right: 6px;
+  align-self: stretch;
+}
+:where(.arq-app) .fixture-time strong.live {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  border-radius: 6px;
+  padding: 3px 4px;
+  font-size: 11px;
+}
+:where(.arq-app) .fixture-team-row > b {
+  font-size: 19px;
+  min-width: 18px;
+  text-align: right;
+}
+:where(.arq-app) .fixture-team-name {
+  font-weight: 720;
+}
+:where(.arq-app) .action {
+  border-radius: var(--control-radius);
+}
+@media (min-width: 600px) {
+  :where(.arq-app) .fixture-main {
+    grid-template-columns: 84px minmax(0, 1fr) 18px;
+  }
+  :where(.arq-app) .fixture {
+    padding: 15px 16px 9px;
+  }
+  :where(.arq-app) .fixture-team-row > b {
+    font-size: 21px;
+  }
+}
+@media (max-width: 340px) {
+  :where(.arq-app) .fixture-main {
+    grid-template-columns: 49px minmax(0, 1fr) 10px;
+    gap: 6px;
+  }
+  :where(.arq-app) .fixture {
+    padding: 11px 9px 7px;
+  }
+  :where(.arq-app) .dock button small {
+    font-size: 9px;
+  }
+  :where(.arq-app) .top h1 {
+    font-size: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.arq-app) .dock:before {
+    transition: none;
+  }
+}
+
+.arq-app {
+  --hairline: var(--line);
+}
+@supports (color: color-mix(in srgb, white, black)) {
+  .arq-app {
+    --hairline: color-mix(in srgb, var(--line) 76%, transparent);
+  }
+}
+:where(.arq-app) .top {
+  position: relative;
+  top: auto;
+  min-height: 64px;
+  padding: 9px 0 10px;
+  margin-bottom: 10px;
+  backdrop-filter: none;
+  background: var(--bg);
+}
+:where(.arq-app) .top h1 {
+  font-size: 25px;
+}
+:where(.arq-app) .top-actions button {
+  width: 36px;
+  height: 36px;
+}
+:where(.arq-app) .matches {
+  gap: 8px;
+}
+:where(.arq-app) .matches .search {
+  height: 40px;
+}
+:where(.arq-app) .matches .league-title {
+  min-height: 43px;
+  padding: 8px 10px;
+  margin-bottom: 5px;
+}
+:where(.arq-app) .matches .fixture,
+:where(.arq-app) .matches .fixture:last-child {
+  margin: 5px 0 7px;
+  padding: 10px 11px 6px;
+}
+:where(.arq-app) .matches .fixture-main {
+  gap: 8px;
+}
+:where(.arq-app) .matches .fixture-time {
+  min-height: 48px;
+  gap: 4px;
+}
+:where(.arq-app) .matches .fixture-team-name {
+  line-height: 1.25;
+}
+:where(.arq-app) .fixture[data-state="final"] .fixture-time strong {
+  color: var(--positive);
+}
+:where(.arq-app) .fixture .fixture-time small[data-voted="false"] {
+  color: var(--muted);
+}
+:where(.arq-app) .fixture .fixture-time small[data-voted="true"] {
+  color: var(--positive);
+}
+:where(.arq-app) .dock {
+  padding: 4px;
+  bottom: calc(
+    8px +
+      max(
+        env(safe-area-inset-bottom, 0px),
+        var(--tg-content-safe-area-inset-bottom, 0px)
+      )
+  );
+  border-radius: 20px;
+}
+:where(.arq-app) .dock:before {
+  left: 4px;
+  top: 4px;
+  bottom: 4px;
+  width: calc((100% - 8px) / 5);
+  border-radius: 15px;
+}
+:where(.arq-app) .dock button {
+  min-height: 47px;
+  border-radius: 15px;
+  gap: 1px;
+}
+:where(.arq-app) .dock button span {
+  height: 23px;
+}
+:where(.arq-app) .dock button span svg {
+  width: 21px;
+  height: 21px;
+}
+:where(.arq-app) .app-shell {
+  padding-bottom: calc(
+    88px +
+      max(
+        env(safe-area-inset-bottom, 0px),
+        var(--tg-content-safe-area-inset-bottom, 0px)
+      )
+  );
+}
+@media (min-width: 600px) {
+  :where(.arq-app) .matches .fixture,
+  :where(.arq-app) .matches .fixture:last-child {
+    padding: 12px 15px 8px;
+  }
+}
+@media (max-width: 340px) {
+  :where(.arq-app) .matches .fixture,
+  :where(.arq-app) .matches .fixture:last-child {
+    padding: 9px 8px 6px;
+  }
+  :where(.arq-app) .matches .fixture-main {
+    gap: 5px;
+  }
+  :where(.arq-app) .top h1 {
+    font-size: 23px;
+  }
+}
+:where(.arq-app) .matches .search {
+  height: 44px;
+}
+:where(.arq-app) .matches .search button {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  margin-right: -10px;
+}
+:where(.arq-app) .fixture-topline {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+:where(.arq-app) .fixture-topline > .fixture-main {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+:where(.arq-app) .fixture-favorite {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--muted);
+}
+:where(.arq-app) .fixture-favorite[aria-pressed="true"] {
+  color: var(--accent);
+}
+:where(.arq-app) .matches .fixture-topline .fixture-main {
+  grid-template-columns: 52px minmax(0, 1fr) 12px;
+}
+:where(.arq-app) .matches .league-title {
+  min-height: 44px;
+}
+:where(.arq-app) .top-actions button {
+  width: 44px;
+  height: 44px;
+}
+:where(.arq-app) .fixture-favorite,
+:where(.arq-app) .dock button {
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.12s ease;
+}
+@media (pointer: coarse) {
+  :where(.arq-app) .fixture-favorite:active,
+  :where(.arq-app) .dock button:active {
+    transform: scale(0.97);
+  }
+}
+@media (min-width: 600px) {
+  :where(.arq-app) .matches .fixture-topline .fixture-main {
+    grid-template-columns: 80px minmax(0, 1fr) 15px;
+  }
+}
+@media (max-width: 340px) {
+  :where(.arq-app) .matches .fixture-topline .fixture-main {
+    grid-template-columns: 43px minmax(0, 1fr);
+    gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.arq-app) .fixture-favorite,
+  :where(.arq-app) .dock button {
+    transition: none;
+    transform: none;
+  }
+}
+.arq-app {
+  --motion-standard: cubic-bezier(0.22, 0.25, 0, 1);
+  --motion-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
+  --motion-fast: 140ms;
+  --motion-medium: 240ms;
+  --motion-page: 300ms;
+}
+:where(.arq-app) .league-reveal {
+  animation: arq-reveal var(--motion-medium) var(--motion-standard) backwards;
+}
+:where(.arq-app) .league-chevron {
+  transition: transform var(--motion-medium) var(--motion-standard);
+}
+:where(.arq-app) .league-title[aria-expanded="true"] .league-chevron {
+  transform: rotate(180deg);
+}
+:where(.arq-app) .dock:before {
+  transition: transform 340ms var(--motion-spring);
+}
+:where(.arq-app) .dock button span {
+  transition: transform var(--motion-medium) var(--motion-standard);
+}
+:where(.arq-app) .dock button[aria-current] span {
+  transform: translateY(-2px) scale(1.06);
+}
+:where(.arq-app) .top,
+:where(.arq-app) .fixture,
+:where(.arq-app) .league-title,
+:where(.arq-app) .dock {
+  transition:
+    background-color var(--motion-medium) ease,
+    border-color var(--motion-medium) ease,
+    color var(--motion-medium) ease;
+}
+@media (pointer: coarse) {
+  :where(.arq-app) .top-actions button:active,
+  :where(.arq-app) .league-title:active,
+  :where(.arq-app) .action:active {
+    transform: scale(0.98);
+  }
+}
+:where(.arq-app) .top-actions button,
+:where(.arq-app) .league-title,
+:where(.arq-app) .action {
+  transition:
+    transform var(--motion-fast) var(--motion-standard),
+    background-color var(--motion-fast) ease,
+    color var(--motion-fast) ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.arq-app) .league-reveal {
+    animation: none !important;
+  }
+  :where(.arq-app) .dock:before,
+  :where(.arq-app) .league-chevron,
+  :where(.arq-app) .dock button span {
+    transition: none !important;
+  }
+  :where(.arq-app) .dock button[aria-current] span {
+    transform: none;
+  }
+  :where(.arq-app) .top-actions button:active,
+  :where(.arq-app) .league-title:active,
+  :where(.arq-app) .action:active {
+    transform: none;
+  }
+}
+:where(.arq-app) .pn-section {
+  border-top: 1px solid var(--hairline);
+  padding: 17px 4px 19px;
+  display: grid;
+  gap: 13px;
+}
+:where(.arq-app) .pn-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+}
+:where(.arq-app) .pn-heading h3 {
+  font-size: 16px;
+  letter-spacing: -0.2px;
+  font-weight: 680;
+  margin: 0;
+}
+:where(.arq-app) .pn-heading button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 44px;
+  margin-block: -8px;
+  padding: 0 2px;
+}
+:where(.arq-app) .pn-heading > span {
+  font-size: 10px;
+  color: var(--muted);
+}
+:where(.arq-app) .fixture-time strong {
+  font-size: 11px;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  max-width: 100%;
+}
+:where(.arq-app) .fixture-time strong:not(.live) {
+  white-space: nowrap;
+  font-size: 10px;
+  letter-spacing: -0.025em;
+}
+:where(.arq-app) .app-shell {
+  font-family:
+    Roboto,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-synthesis: none;
+}
+:where(.arq-app) .app-shell button,
+:where(.arq-app) .app-shell input {
+  font-family: inherit;
+}
+:where(.arq-app) .top h1 {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+:where(.arq-app) .top .brand {
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+:where(.arq-app) .matches .search {
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+}
+:where(.arq-app) .matches .search input {
+  font-weight: 400;
+}
+:where(.arq-app) .matches .league-title {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  gap: 10px;
+}
+:where(.arq-app) .matches .league-title > .crest {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+:where(.arq-app) .matches .league-title > .crest img {
+  object-fit: contain;
+}
+:where(.arq-app) .matches .league-title small {
+  font-weight: 400;
+}
+:where(.arq-app) .matches .fixture-team-name {
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+:where(.arq-app) .matches .fixture-team-row > b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+:where(.arq-app) .matches .fixture-time strong {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+:where(.arq-app) .matches .fixture-time strong:not(.live) {
+  font-size: 10px;
+}
+:where(.arq-app) .matches .fixture-time small {
+  font-weight: 400;
+  font-size: 9px;
+}
+:where(.arq-app) .matches .fixture-favorite svg,
+:where(.arq-app) .matches .league-chevron {
+  stroke-width: 1.7;
+}
+:where(.arq-app) .dock button small {
+  font-size: 11px;
+  font-weight: 550;
+}
+:where(.arq-app) .dock button[aria-current] small {
+  font-weight: 700;
+}
+:where(.arq-app) .pn-heading h3 {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+@media (max-width: 340px) {
+  :where(.arq-app) .matches .fixture-team-name {
+    font-size: 13px;
+  }
+  :where(.arq-app) .matches .fixture-time strong:not(.live) {
+    font-size: 9px;
+  }
+  :where(.arq-app) .dock button small {
+    font-size: 10px;
+  }
+}
+:where(.arq-app) .matches .league-title {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 18px;
+  align-items: center;
+}
+:where(.arq-app) .matches .league-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+:where(.arq-app) .matches .league-name {
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+:where(.arq-app) .matches .league-copy small {
+  margin: 0;
+  line-height: 1.25;
+}
+:where(.arq-app) .matches .fixture-topline {
+  gap: 4px;
+  align-items: center;
+}
+:where(.arq-app) .matches .fixture-topline .fixture-main {
+  grid-template-columns: 56px minmax(0, 1fr) 14px;
+  gap: 8px;
+  align-items: center;
+}
+:where(.arq-app) .matches .fixture-time {
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: center;
+  padding-right: 5px;
+}
+:where(.arq-app) .matches .fixture-time strong:not(.live) {
+  font-size: 11px;
+  white-space: nowrap;
+  letter-spacing: -0.025em;
+  max-width: 100%;
+}
+:where(.arq-app) .matches .fixture-time strong.live {
+  padding: 0;
+  background: transparent;
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 1.25;
+}
+:where(.arq-app) .matches .fixture-time strong.live > svg {
+  flex: none;
+  margin-top: 1px;
+}
+:where(.arq-app) .matches .fixture-time strong.live > span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:where(.arq-app) .matches .fixture-time small {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  font-size: 9px;
+  line-height: 1.3;
+}
+:where(.arq-app) .matches .fixture-team-row > .crest {
+  width: 23px;
+  height: 23px;
+  background: transparent;
+  margin: 0;
+}
+:where(.arq-app) .matches .fixture-team-copy {
+  min-width: 0;
+  align-self: start;
+  padding-top: 4px;
+  gap: 3px;
+}
+:where(.arq-app) .matches .fixture-team-name {
+  font-size: 14px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+:where(.arq-app) .matches .fixture-team-row > b {
+  font-size: 19px;
+  line-height: 25px;
+  align-self: start;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 380px) {
+  :where(.arq-app) .matches .fixture-topline .fixture-main {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 7px;
+  }
+  :where(.arq-app) .matches .fixture-team-name {
+    font-size: 13px;
+  }
+  :where(.arq-app) .matches .fixture-time strong:not(.live) {
+    font-size: 10px;
+  }
+  :where(.arq-app) .matches .fixture-team-row > .crest {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (min-width: 600px) {
+  :where(.arq-app) .matches .fixture-topline .fixture-main {
+    grid-template-columns: 78px minmax(0, 1fr) 15px;
+  }
+  :where(.arq-app) .matches .fixture-team-name {
+    font-size: 15px;
+  }
+}
+.arq-app {
+  --motion-fast: 80ms;
+  --motion-medium: 120ms;
+  --motion-page: 140ms;
+}
+:where(.arq-app) .league-reveal {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+:where(.arq-app) .dock:before {
+  transition: transform 150ms var(--motion-standard);
+}
+:where(.arq-app) .dock button span,
+:where(.arq-app) .league-chevron {
+  transition: transform 120ms var(--motion-standard);
+}
+:where(.arq-app) .app-shell button:not(:disabled) {
+  transition-delay: 0ms;
+  transition-property: transform;
+  transition-duration: 80ms;
+}
+:where(.arq-app) .top,
+:where(.arq-app) .fixture,
+:where(.arq-app) .league-title,
+:where(.arq-app) .dock {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.arq-app) .app-shell button:not(:disabled),
+  :where(.arq-app) .dock:before,
+  :where(.arq-app) .league-chevron {
+    transition: none !important;
+  }
+}
+:where(.arq-app) .matches .league-reveal {
+  animation: none;
+  transform: none;
+  opacity: 1;
+}
+:where(.arq-app) .app-shell[data-page="games"] .dock,
+:where(.arq-app) .app-shell[data-page="match-detail"] .dock {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--panel);
+}
+:where(.arq-app) .matches button,
+:where(.arq-app) .matches button:not(:disabled),
+:where(.arq-app) .matches .league-chevron {
+  transition: none;
+}
+:where(.arq-app) .matches .fixture {
+  contain: layout style;
+}
+.arq-app {
+  --tgui--bg_color: var(--panel);
+  --tgui--secondary_bg_color: var(--bg);
+  --tgui--section_bg_color: var(--panel);
+  --tgui--header_bg_color: var(--bg);
+  --tgui--tertiary_bg_color: var(--soft);
+  --tgui--segmented_control_active_bg: var(--active);
+  --tgui--text_color: var(--ink);
+  --tgui--hint_color: var(--muted);
+  --tgui--subtitle_text_color: var(--muted);
+  --tgui--section_header_text_color: var(--muted);
+  --tgui--link_color: var(--accent);
+  --tgui--accent_text_color: var(--accent);
+  --tgui--button_color: var(--accent);
+  --tgui--divider: var(--line);
+  --tgui--outline: var(--line);
+}
+.arq-app {
+  --account-surface: #243342;
+  --account-secondary: #2a3947;
+  --feature-surface: #293b4c;
+  --feature-edge: #3a5063;
+  --gold: #e8bf7c;
+  --silver: #bfcfdf;
+  --bronze: #dfad8a;
+}
+.arq-app[data-theme="light"] {
+  --account-surface: #fff;
+  --account-secondary: #eef3f8;
+  --feature-surface: #e6eff8;
+  --feature-edge: #cadbe9;
+  --gold: #91600f;
+  --silver: #516c84;
+  --bronze: #925b38;
+}
+:where(.arq-app) .crest img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+:where(.arq-app) .matches .league-title > .crest,
+:where(.arq-app) .matches .fixture-team-row > .crest {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+:where(.arq-app) .matches .fixture-team-copy {
+  padding-top: 2px;
+}
+:where(.arq-app) .matches .fixture-team-row > .crest svg,
+:where(.arq-app) .matches .league-title > .crest svg {
+  width: 17px;
+  height: 17px;
+}
+@media (max-width: 340px) {
+  :where(.arq-app) .pn-heading h3 {
+    font-size: 14px;
+  }
+}
+:where(.arq-app) .pn-heading h3:has(svg) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+:where(.arq-app) .pn-section,
+:where(.arq-app) .menu-card {
+  background: var(--account-surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--surface-radius);
+  color: var(--ink);
+  min-width: 0;
+  box-sizing: border-box;
+}
+:where(.arq-app) .pn-section {
+  padding: 14px;
+}
+:where(.arq-app) .pn-section > h3,
+:where(.arq-app) .pn-heading h3,
+:where(.arq-app) .menu-card .pn-heading h3 {
+  font-size: 16px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  font-weight: 680;
+  margin: 0;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.nacao [id] {
-  scroll-margin-top: 12px;
+:where(.arq-app) .pn-heading {
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  row-gap: 4px;
+  min-height: 24px;
 }
-.nacao .bloco + .bloco,
-.nacao #como-participar {
-  margin-top: 16px;
-}
-.nacao h2 {
-  font: 700 19px/1.35 system-ui;
-  letter-spacing: -0.45px;
-  color: var(--texto);
-}
-.nacao h2:before {
-  content: "";
-  display: inline-block;
-  background: var(--cor);
-  width: 4px;
-  height: 16px;
-  border-radius: 2px;
-  margin-right: 9px;
-  vertical-align: -1px;
-}
-.nacao :is(.liga, .tv, .prazo, small, time, .resumo, footer) {
-  color: var(--fraco);
-  font-size: 13px;
-}
-.nacao .liga,
-.nacao p,
-.nacao .acao {
-  margin-top: 16px;
-}
-.nacao .partida + .partida {
-  border-top: 1px solid var(--borda);
-  margin-top: 16px;
-}
-.nacao .duelo {
-  justify-content: space-between;
-  margin: 14px 0;
-}
-.nacao .clube {
-  font-weight: 650;
-  font-size: 16px;
-}
-.nacao .clube + .clube {
-  margin-top: 12px;
-}
-.nacao .principal .clube {
-  font-size: 19px;
-}
-.nacao .clube :is(img, b) {
-  width: 32px;
-  height: 32px;
+:where(.arq-app) .pn-heading > span {
   flex: none;
-  object-fit: contain;
-  display: grid;
-  place-items: center;
+  max-width: 100%;
   font-size: 11px;
-  color: var(--fraco);
+  line-height: 1.35;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
-.nacao .principal .clube :is(img, b) {
-  width: 44px;
-  height: 44px;
-}
-.nacao .sigla {
-  background: var(--fundo);
-  border-radius: 50%;
-}
-.nacao time {
+:where(.arq-app) .pn-heading > button {
   flex: none;
-  text-align: center;
-  border-left: 1px solid var(--borda);
-  padding-left: 14px;
-  max-width: 38%;
+  max-width: 100%;
+  margin-block: 0;
+  min-height: 32px;
+  text-align: right;
 }
-.nacao time strong,
-.nacao .resumo strong {
-  display: block;
-  color: var(--texto);
-  font-size: 20px;
-  font-variant-numeric: tabular-nums;
+:where(.arq-app) .pn-heading h3 > svg {
+  flex: none;
 }
-.nacao .principal time strong {
-  font-size: 26px;
-}
-.nacao .tv {
+:where(.arq-app) .menu-card {
+  padding: 14px;
   gap: 8px;
 }
-.nacao .tv svg {
-  width: 17px;
-  flex: none;
-}
-.nacao .prazo {
-  border-top: 1px solid var(--borda);
-  margin-top: 15px;
-  padding-top: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.nacao .acao {
-  background: #c70f2b;
-  color: white;
-  font-weight: 650;
-  justify-content: center;
-  padding: 13px 6px;
-  border-radius: 11px;
-}
-.nacao #jogos > small {
-  display: block;
-  margin: 8px 12px;
-}
-.nacao ol {
-  padding-left: 22px;
-}
-.nacao li {
-  margin-top: 14px;
-  padding-left: 4px;
-}
-.nacao li::marker {
-  color: var(--cor);
-  font-weight: bold;
-}
-.nacao .resumo {
-  margin: 20px 0;
-  text-align: center;
-  gap: 0;
-}
-.nacao .resumo div {
-  flex: 1;
-}
-.nacao .resumo div + div {
-  border-left: 1px solid var(--borda);
-}
-.nacao .filtros {
-  gap: 4px;
-  margin-bottom: 10px;
-}
-.nacao .filtros input {
+:where(.arq-app) .menu-card-rows {
   min-width: 0;
-  flex: 1;
-  border: 0;
-  background: var(--fundo);
-  color: var(--texto);
-  border-radius: 11px;
-  padding: 11px;
-  font: 16px system-ui;
+  display: grid;
 }
-.nacao input::placeholder {
-  color: var(--fraco);
-}
-.nacao .filtros button {
-  font-size: 14px;
-  height: 44px;
-  padding: 0 9px;
-  color: var(--fraco);
-  border-radius: 11px;
-}
-.nacao .filtros [aria-pressed="true"] {
-  background: var(--texto);
-  color: var(--papel);
-}
-.nacao .linha {
-  color: var(--texto);
-  padding: 11px 0;
-  border-bottom: 1px solid var(--borda);
+:where(.arq-app) .menu-card-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
   gap: 10px;
-}
-.nacao .linha:last-child {
+  width: 100%;
+  min-height: 58px;
+  text-align: left;
+  padding: 10px 0;
   border: 0;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--ink);
+  border-radius: 0;
 }
-.nacao .linha > b {
-  min-width: 28px;
-  font-size: 14px;
-  text-align: center;
-  color: var(--fraco);
+:where(.arq-app) .menu-card-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 4px;
 }
-.nacao .linha:nth-of-type(-n + 3) > b,
-.nacao .linha:hover {
-  color: var(--cor);
-}
-.nacao .avatar {
-  border-radius: 50%;
-  width: 44px;
-  height: 44px;
-  object-fit: cover;
-  flex: none;
-}
-.nacao .fallback {
+:where(.arq-app) .menu-card-icon {
   display: grid;
   place-items: center;
-  background: var(--fundo);
-  font-weight: bold;
-  color: var(--cor);
+  color: var(--accent);
+  width: 32px;
+  height: 36px;
 }
-.nacao .linha div:last-of-type {
+:where(.arq-app) .menu-card-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+:where(.arq-app) .menu-card-copy strong {
+  font-size: 14px;
+  font-weight: 620;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:where(.arq-app) .menu-card-copy small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.4;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+:where(.arq-app) .menu-card-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: var(--muted);
+  flex: none;
+}
+:where(.arq-app) .menu-card-end b {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+:where(.arq-app) .menu-card-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+:where(.arq-app) .menu-card-row:disabled {
+  opacity: 0.6;
+}
+:where(.arq-app) .menu-card-switch {
+  display: flex;
+  align-items: center;
+  width: 42px;
+  height: 25px;
+  border-radius: 20px;
+  background: var(--line);
+  padding: 3px;
+  box-sizing: border-box;
+}
+:where(.arq-app) .menu-card-switch i {
+  width: 19px;
+  height: 19px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #0003;
+}
+:where(.arq-app) .menu-card-switch[data-on="true"] {
+  background: var(--accent);
+  justify-content: flex-end;
+}
+:where(.arq-app) .top > div:first-child {
   flex: 1;
   min-width: 0;
 }
-.nacao .linha div strong {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 16px;
+:where(.arq-app) .top h1 {
+  overflow-wrap: anywhere;
+  line-height: 1.2;
 }
-.nacao .linha > strong {
-  white-space: nowrap;
+:where(.arq-app) .top-actions {
+  flex: none;
+}
+@media (max-width: 340px) {
+  :where(.arq-app) .pn-section,
+  :where(.arq-app) .menu-card {
+    padding: 11px;
+  }
+  :where(.arq-app) .menu-card-row {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  :where(.arq-app) .menu-card-icon {
+    width: 28px;
+  }
+  :where(.arq-app) .top {
+    gap: 6px;
+  }
+  :where(.arq-app) .top-actions {
+    gap: 3px;
+  }
+  :where(.arq-app) .top-actions button {
+    width: 32px;
+    height: 32px;
+  }
+  :where(.arq-app) .pn-heading > span {
+    font-size: 10px;
+  }
+}
+:where(.arq-app) .matches {
+  --league-crest-size: 32px;
+  --fixture-crest-size: 28px;
+}
+:where(.arq-app) .matches .league-title {
+  grid-template-columns: var(--league-crest-size) minmax(0, 1fr) 18px;
+  gap: 9px;
+}
+:where(.arq-app) .matches .league-title > .crest {
+  width: var(--league-crest-size);
+  height: var(--league-crest-size);
+  flex: none;
+  padding: 0;
+}
+:where(.arq-app) .matches .fixture-team-row > .crest {
+  width: var(--fixture-crest-size);
+  height: var(--fixture-crest-size);
+  flex: none;
+}
+:where(.arq-app) .matches .league-title > .crest img,
+:where(.arq-app) .matches .fixture-team-row > .crest img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+:where(.arq-app) .matches .fixture-team-copy {
+  padding-top: 4px;
+  align-self: start;
+}
+:where(.arq-app) .matches .fixture-team-row > b {
+  line-height: var(--fixture-crest-size);
+}
+.arq-app[data-theme="dark"] .matches .league-title > .crest img,
+.arq-app[data-theme="dark"] .matches .fixture-team-row > .crest img {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.38));
+}
+@media (max-width: 340px) {
+  :where(.arq-app) .matches {
+    --league-crest-size: 30px;
+    --fixture-crest-size: 26px;
+  }
+}
+:where(.arq-app) .matches .league-title > .crest,
+:where(.arq-app) .matches .fixture-team-row > .crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: visible;
+  border-radius: 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+}
+:where(.arq-app) .matches .league-title > .crest img,
+:where(.arq-app) .matches .fixture-team-row > .crest img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: none;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 0;
+  clip-path: none;
+  transform: none;
+}
+.arq-app[data-theme="dark"] .matches .league-title > .crest img,
+.arq-app[data-theme="dark"] .matches .fixture-team-row > .crest img {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.72))
+    drop-shadow(0 0 0.5px rgba(255, 255, 255, 0.55));
+}
+:where(.arq-app) .matches .fixture-team-row > .crest {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+}
+:where(.arq-app) .matches .fixture-team-row .fixture-team-name {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  min-width: 0;
+  line-height: 1.3;
+}
+:where(.arq-app) .matches .fixture-team-row > b {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  line-height: 1.2;
+}
+:where(.arq-app) .matches {
+  --fixture-card-bg: #151f2d;
+  --fixture-card-inner: #1c293a;
+  --fixture-card-border: #2b3a4e;
+  --fixture-card-ink: #ecf2fa;
+  --fixture-card-muted: #a6b6cb;
+  --fixture-card-accent: #5fd4c6;
+  --fixture-card-radius: 16px;
+  --fixture-card-shadow: 0 3px 14px rgba(20, 40, 65, 0.04);
+  --fixture-card-selected: #86e3aa;
+  --fixture-card-selected-bg: rgba(34, 197, 94, 0.14);
+}
+.arq-app[data-theme="light"] .matches {
+  --fixture-card-bg: #fff;
+  --fixture-card-inner: #f4f7fa;
+  --fixture-card-border: #e0e6ee;
+  --fixture-card-ink: #192c42;
+  --fixture-card-muted: #62758b;
+  --fixture-card-accent: #087e8b;
+  --fixture-card-selected: #147b45;
+  --fixture-card-selected-bg: rgba(34, 197, 94, 0.1);
+}
+:where(.arq-app) .matches .league-title {
+  background: var(--fixture-card-inner);
+  color: var(--fixture-card-ink);
+  border: 1px solid var(--fixture-card-border);
+  border-radius: 12px;
+  box-shadow: none;
+  padding: 9px 12px;
+  min-height: 48px;
+}
+:where(.arq-app) .matches .league-name {
+  font-weight: 750;
+  letter-spacing: 0;
+}
+:where(.arq-app) .matches .league-copy small,
+:where(.arq-app) .matches .league-chevron {
+  color: var(--fixture-card-muted);
+}
+:where(.arq-app) .matches .league-reveal {
+  gap: 10px;
+}
+:where(.arq-app) .matches .fixture {
+  --ink: var(--fixture-card-ink);
+  --muted: var(--fixture-card-muted);
+  --hairline: var(--fixture-card-border);
+  --soft: var(--fixture-card-inner);
+  background: var(--fixture-card-bg);
+  color: var(--fixture-card-ink);
+  border: 1px solid var(--fixture-card-border);
+  border-radius: var(--fixture-card-radius);
+  box-shadow: var(--fixture-card-shadow);
+  padding: 12px;
+}
+:where(.arq-app) .matches .fixture[data-state="final"] .fixture-time strong {
+  color: var(--positive);
+}
+:where(.arq-app) .matches .fixture-team-name {
+  font-weight: 750;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+:where(.arq-app) .matches .fixture-team-row > b {
+  font-weight: 750;
+  color: var(--fixture-card-ink);
+}
+:where(.arq-app) .matches .fixture-time {
+  border-color: var(--fixture-card-border);
+}
+:where(.arq-app) .matches .fixture-time small {
+  color: var(--fixture-card-muted);
+}
+:where(.arq-app) .matches .fixture-favorite[aria-pressed="true"] {
+  color: var(--fixture-card-accent);
+}
+@media (max-width: 340px) {
+  :where(.arq-app) .matches .fixture {
+    padding: 10px;
+  }
+}
+
+:where(.arq-app) .standings-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
   font-variant-numeric: tabular-nums;
 }
-.nacao footer {
-  text-align: center;
+:where(.arq-app) .stand-head,
+:where(.arq-app) .stand-list {
+  background: var(--panel);
+  border-radius: 18px;
+  box-shadow: var(--surface-shadow);
+  border: 1px solid var(--divider);
+  overflow: hidden;
 }
-.nacao nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: var(--papel);
-  border-top: 1px solid var(--borda);
+:where(.arq-app) .stand-tools,
+:where(.arq-app) .stand-tools button,
+:where(.arq-app) .stand-options,
+:where(.arq-app) .stand-row > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+:where(.arq-app) .stand-tools {
+  padding: 0 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+:where(.arq-app) .stand-tools button,
+:where(.arq-app) .stand-options button {
+  color: var(--action);
+  min-height: 44px;
+  min-width: 40px;
+  font-weight: 600;
   justify-content: center;
-  gap: 0;
-  padding-bottom: env(safe-area-inset-bottom);
-  z-index: 10;
 }
-.nacao nav a {
-  display: grid;
-  justify-items: center;
+:where(.arq-app) .stand-tools button:first-child {
+  color: var(--ink);
+  font-size: 15px;
+}
+:where(.arq-app) .stand-tools span {
+  margin-left: auto;
+}
+:where(.arq-app) .stand-head p {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+:where(.arq-app) .stand-head [role="alert"] {
+  color: var(--danger);
+}
+:where(.arq-app) .stand-podium {
+  display: flex;
+  justify-content: center;
+  padding: 6px 6px 16px;
   gap: 4px;
+}
+:where(.arq-app) .stand-player {
+  width: 32%;
+  min-width: 0;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  --metal: #efa955;
+}
+:where(.arq-app) .stand-player:nth-child(2) {
+  order: -1;
+  --metal: #a8bdce;
+}
+:where(.arq-app) .stand-player:nth-child(3) {
+  --metal: #dc916a;
+}
+:where(.arq-app) .stand-player:not(:first-child) {
+  padding-top: 20px;
+}
+:where(.arq-app) .stand-player > div {
+  position: relative;
+  margin-bottom: 6px;
+}
+:where(.arq-app) .stand-player .avatar {
+  width: 52px;
+  height: 52px;
+  border: 2px solid var(--metal);
+  font-size: 16px;
+}
+:where(.arq-app) .stand-player:first-child .avatar {
+  width: 66px;
+  height: 66px;
+  font-size: 21px;
+}
+:where(.arq-app) .stand-player b {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--metal);
+  color: #122235;
+  border-radius: 9px;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+:where(.arq-app) .stand-player strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.3;
+  max-width: 100%;
+}
+:where(.arq-app) .stand-player > span {
+  margin-top: auto;
+  font-weight: 650;
+  font-size: 14px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+:where(.arq-app) .stand-row small {
+  display: block;
+  font-size: 12px;
+  margin-top: 3px;
+  color: var(--muted);
+}
+:where(.arq-app) .standings-page .search {
+  margin: 0;
+}
+:where(.arq-app) .stand-options {
+  justify-content: space-between;
+  margin: -6px 3px;
+  font-size: 13px;
+  min-height: 36px;
+  color: var(--muted);
+}
+:where(.arq-app) .stand-options button[aria-pressed="true"] {
+  text-decoration: underline;
+}
+:where(.arq-app) .stand-row {
+  display: grid;
+  grid-template-columns: minmax(34px, 11%) minmax(0, 1fr) minmax(55px, auto);
+  align-items: center;
+  padding: 9px 12px;
+  gap: 7px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+:where(.arq-app) .stand-row:first-child {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--soft);
+  font-weight: 600;
+}
+:where(.arq-app) .stand-row + .stand-row {
+  border-top: 1px solid var(--divider);
+  min-height: 55px;
+}
+:where(.arq-app) .stand-row > :last-child {
+  text-align: right;
+}
+:where(.arq-app) .stand-row > b:first-child {
+  color: var(--muted);
+  font-size: 13px;
+}
+:where(.arq-app) .stand-row > div {
+  font-weight: 550;
+}
+:where(.arq-app) .stand-row .avatar {
+  width: 33px;
+  height: 33px;
+  flex: none;
+  font-size: 12px;
+}
+@media (max-width: 350px) {
+  :where(.arq-app) .stand-row {
+    padding-inline: 8px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  :where(.arq-app) .stand-player > span {
+    font-size: 12px;
+  }
+}
+:where(.arq-app) .app-shell {
+  --divider: color-mix(in srgb, var(--line) 72%, transparent);
+  --action: #086bc9;
+  --surface-shadow: 0 2px 6px rgb(12 35 63 / 4%);
+  font-variant-numeric: tabular-nums;
+}
+.arq-app[data-theme="dark"] .app-shell {
+  --action: #8bcaff;
+  --surface-shadow: none;
+}
+:where(.arq-app) .app-shell .top {
+  border: 0;
+  margin: 0;
+  padding: 10px 0 12px;
+}
+:where(.arq-app) .app-shell .brand-mark {
+  background: none;
+  color: var(--action);
+  width: 21px;
+  height: 18px;
+  margin-right: 2px;
+}
+:where(.arq-app) .app-shell .brand {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.09em;
+}
+:where(.arq-app) .app-shell .top h1 {
+  font-size: 26px;
+  letter-spacing: -0.035em;
+}
+:where(.arq-app) .app-shell .top-actions {
+  gap: 2px;
+}
+:where(.arq-app) .app-shell .top-actions button {
+  background: none;
+  color: var(--ink);
+  width: 42px;
+  height: 42px;
+}
+:where(.arq-app) .app-shell .avatar {
+  background: var(--active);
+  color: var(--action);
+}
+:where(.arq-app) .app-shell .dock {
+  box-shadow: 0 3px 20px #00173318;
+  border-radius: 21px;
+  border-color: var(--divider);
+}
+:where(.arq-app) .app-shell .dock button[aria-current="page"] {
+  color: var(--action);
+}
+:where(.arq-app) .app-shell .dock button {
+  min-height: 50px;
+  gap: 3px;
+}
+:where(.arq-app) .app-shell .dock button small {
+  font-size: 11px;
+}
+:where(.arq-app) .agenda {
+  background: var(--panel);
+  border-radius: 18px;
+  box-shadow: var(--surface-shadow);
+  padding: 0 6px;
+  border: 1px solid var(--divider);
+}
+:where(.arq-app) .agenda-heading,
+:where(.arq-app) .day-strip,
+:where(.arq-app) .agenda-tools,
+:where(.arq-app) .status-tabs {
+  display: flex;
+  align-items: center;
+}
+:where(.arq-app) .agenda-heading {
+  padding-left: 9px;
+}
+:where(.arq-app) .agenda-heading strong {
+  margin-right: auto;
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+:where(.arq-app) .agenda-heading button,
+:where(.arq-app) .day-strip button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 42px;
+  color: var(--muted);
+  padding: 0;
+}
+:where(.arq-app) .agenda-heading button {
+  width: 40px;
+}
+:where(.arq-app) .agenda-heading .today-link {
+  color: var(--action);
+  font-size: 13px;
+  font-weight: 600;
+}
+:where(.arq-app) .day-strip {
+  gap: 4px;
+  justify-content: space-between;
+  padding-bottom: 10px;
+}
+:where(.arq-app) .day-strip button {
+  width: 30px;
+}
+:where(.arq-app) .day-strip button[aria-pressed] {
+  flex: 1;
+  max-width: 110px;
+  height: 56px;
+  border-radius: 13px;
+  align-content: center;
+  gap: 2px;
+}
+:where(.arq-app) .day-strip small {
+  font-size: 12px;
+  text-transform: capitalize;
+}
+:where(.arq-app) .day-strip b {
+  font-size: 18px;
+  color: var(--ink);
+}
+:where(.arq-app) .day-strip button[aria-pressed="true"] {
+  background: var(--action);
+  color: var(--panel);
+}
+:where(.arq-app) .day-strip [aria-pressed="true"] small,
+:where(.arq-app) .day-strip [aria-pressed="true"] b {
+  color: inherit;
+}
+:where(.arq-app) .agenda + .search {
+  margin: 10px 0;
+}
+:where(.arq-app) .status-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 1px;
+  padding: 0;
+  margin-top: 0;
+}
+:where(.arq-app) .status-tabs::-webkit-scrollbar {
+  display: none;
+}
+:where(.arq-app) .status-tabs button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex: 1;
+  height: 57px;
+  white-space: nowrap;
+  padding: 0;
+  color: var(--muted);
   font-size: 12px;
   font-weight: 600;
-  color: var(--fraco);
-  padding: 10px 0;
-  flex: 1;
-  max-width: 180px;
 }
-.nacao nav a:nth-child(2) {
-  flex: 1.5;
+:where(.arq-app) .status-tabs b {
+  font-size: 16px;
+  line-height: 1.1;
 }
-.nacao nav a[aria-current],
-.nacao nav a:hover {
-  color: var(--cor);
+:where(.arq-app) .status-tabs button[aria-pressed="true"] {
+  color: var(--action);
 }
-@media (max-width: 760px) {
-  .nacao main {
-    display: block;
-    margin: 14px auto;
+:where(.arq-app) .status-tabs [aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: currentColor;
+  border-radius: 4px;
+}
+:where(.arq-app)
+  .status-tabs
+  [data-filter="live"]:not([aria-label="Ao vivo: 0"])
+  b {
+  color: var(--danger);
+}
+:where(.arq-app) .agenda-tools {
+  gap: 5px;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 8px 0;
+}
+:where(.arq-app) .agenda-tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 4px;
+  min-height: 42px;
+  font-weight: 550;
+}
+:where(.arq-app) .agenda-tools > span {
+  margin-right: auto;
+}
+:where(.arq-app) .matches .league {
+  margin: 0 0 14px;
+  background: var(--panel);
+  border-radius: 16px;
+  border: 1px solid var(--divider);
+  box-shadow: var(--surface-shadow);
+}
+:where(.arq-app) .matches .league-title {
+  background: color-mix(in srgb, var(--action) 6%, var(--panel));
+  border: 0;
+  padding: 0 12px;
+  gap: 9px;
+  margin: 0;
+  min-height: 46px;
+  border-radius: 15px;
+}
+:where(.arq-app) .matches .league-title[aria-expanded="true"] {
+  border-radius: 15px 15px 0 0;
+}
+:where(.arq-app) .matches .league-reveal {
+  gap: 0;
+}
+:where(.arq-app) .matches .league .fixture {
+  border: 0;
+  margin: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+:where(.arq-app) .matches .league .fixture + .fixture {
+  border-top: 1px solid var(--line);
+}
+:where(.arq-app) .matches .league .fixture-topline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px 38px;
+  gap: 0;
+  align-items: center;
+}
+:where(.arq-app) .matches .league .fixture-topline .fixture-main {
+  grid-template-columns: 54px minmax(0, 1fr);
+}
+:where(.arq-app) .matches .league .fixture {
+  padding: 0 7px 0 11px;
+}
+:where(.arq-app) .matches .league .fixture-topline {
+  position: relative;
+  padding: 9px 0;
+}
+:where(.arq-app) .matches .league .fixture-main {
+  position: static;
+}
+:where(.arq-app) .matches .league .row-target {
+  position: absolute;
+  inset: 0 -7px 0 -11px;
+  z-index: 1;
+}
+:where(.arq-app)
+  .matches
+  .league
+  .fixture-topline
+  :is(.fixture-favorite, .fixture-toggle) {
+  position: relative;
+  z-index: 1;
+}
+:where(.arq-app) .matches .league .fixture-team-row {
+  min-height: 26px;
+}
+:where(.arq-app) .matches .league .fixture-teams {
+  gap: 3px;
+}
+:where(.arq-app) .matches .league .fixture-favorite,
+:where(.arq-app) .matches .fixture-toggle {
+  width: 38px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+:where(.arq-app) .fixture-toggle {
+  color: var(--muted);
+}
+:where(.arq-app) .fixture-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+  color: var(--action);
+}
+:where(.arq-app) .matches .league-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:where(.arq-app) .matches .league-name {
+  font-size: 15px;
+  line-height: 1.3;
+}
+:where(.arq-app) .matches .league-copy small {
+  font-size: 12px;
+  color: var(--muted);
+}
+:where(.arq-app) .matches .fixture {
+  padding: 12px 12px 6px;
+}
+:where(.arq-app) .matches .fixture-team-name {
+  font-size: 15px;
+  font-weight: 650;
+}
+:where(.arq-app) .matches .fixture-time strong:not(.live) {
+  font-size: 13px;
+}
+:where(.arq-app) .matches .fixture-time small {
+  font-size: 10px;
+}
+@media (max-width: 380px) {
+  :where(.arq-app) .matches .league .fixture-topline {
+    grid-template-columns: minmax(0, 1fr) 40px;
   }
-  .nacao #ranking {
-    margin-top: 16px;
+  :where(.arq-app) .matches .league .fixture-main {
+    grid-row: 1 / span 2;
   }
-  .nacao .barra {
-    height: 58px;
-  }
-  .nacao .barra span {
-    display: none;
-  }
-  .nacao .bloco {
-    padding: 15px;
-  }
-  .nacao main {
-    padding: 0 10px;
-  }
-  .nacao h1 {
-    font-size: 24px;
-  }
-  .nacao .linha {
-    gap: 7px;
-  }
-  .nacao .principal .clube {
-    font-size: 16px;
-  }
-  .nacao .principal .clube :is(img, b) {
-    width: 36px;
+  :where(.arq-app) .matches .league .fixture-topline .fixture-favorite,
+  :where(.arq-app) .matches .league .fixture-toggle {
+    grid-column: 2;
+    min-height: 36px;
     height: 36px;
   }
-  .nacao .principal time strong {
-    font-size: 22px;
+  :where(.arq-app) .matches .league .fixture-team-name {
+    font-size: 14px;
   }
+  :where(.arq-app) .matches .league .fixture-topline .fixture-main {
+    grid-template-columns: 50px minmax(0, 1fr);
+  }
+}
+:where(.arq-app) .matches .fixture-time small[data-voted="true"],
+:where(.arq-app) .matches .fixture[data-state="upcoming"] .fixture-time small {
+  color: var(--positive);
+}
+:where(.arq-app) .matches .fixture-favorite[aria-pressed="true"] {
+  color: #db9200;
+}
+@media (max-width: 360px) {
+  :where(.arq-app) .app-shell .top-actions button {
+    width: 36px;
+  }
+  :where(.arq-app) .app-shell .brand {
+    font-size: 9px;
+  }
+  :where(.arq-app) .day-strip {
+    gap: 2px;
+  }
+  :where(.arq-app) .status-tabs button {
+    font-size: 11px;
+  }
+  :where(.arq-app) .agenda-tools {
+    gap: 1px;
+    font-size: 12px;
+  }
+  :where(.arq-app) .matches .fixture {
+    padding: 10px 8px 6px;
+  }
+}
+:where(.arq-app) .app-shell .menu-card {
+  padding: 12px 0 0;
+  gap: 0;
+  background: var(--panel);
+  border: none;
+  border-radius: 16px;
+}
+:where(.arq-app) .menu-card .pn-heading {
+  margin: 0;
+  min-height: 25px;
+  padding: 0 16px;
+}
+:where(.arq-app) .menu-card .pn-heading h3 {
+  color: var(--action);
+  font-size: 14px;
+  font-weight: 650;
+}
+:where(.arq-app) .menu-card .menu-card-row {
+  position: relative;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 14px;
+  border: 0;
+  min-height: 60px;
+  padding: 11px 16px;
+}
+:where(.arq-app) .menu-card-row:not(:last-child)::after {
+  position: absolute;
+  content: "";
+  bottom: 0;
+  left: 56px;
+  right: 0;
+  border-bottom: 1px solid var(--divider);
+}
+:where(.arq-app) .menu-card-row:active {
+  background: var(--soft);
+}
+:where(.arq-app) .menu-card-row:last-child {
+  border-radius: 0 0 16px 16px;
+}
+:where(.arq-app) .menu-card .menu-card-icon {
+  width: 26px;
+  color: var(--muted);
+}
+:where(.arq-app) .menu-card .menu-card-copy {
+  gap: 2px;
+}
+:where(.arq-app) .menu-card .menu-card-copy strong {
+  font-size: 16px;
+  font-weight: 500;
+}
+:where(.arq-app) .menu-card .menu-card-copy small {
+  font-size: 13px;
+}
+:where(.arq-app) .menu-card .menu-card-end b {
+  background: var(--action);
+  color: var(--panel);
+  border-radius: 12px;
+  padding: 3px 6px;
+  min-width: 21px;
+  text-align: center;
+}
+:where(.arq-app) .menu-card .menu-card-switch {
+  height: 16px;
+  width: 34px;
+  padding: 0;
+  background: var(--muted);
+  margin: 0 4px;
+}
+:where(.arq-app) .menu-card .menu-card-switch i {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--muted);
+  background: var(--panel);
+  margin: 0 -2px;
+}
+:where(.arq-app) .menu-card .menu-card-switch[data-on="true"] {
+  background: var(--action);
+}
+:where(.arq-app) .menu-card .menu-card-switch[data-on="true"] i {
+  border-color: var(--action);
+}
+:where(.arq-app) .app-shell .rank-segments button {
+  font-size: 13px;
+}
+:where(.arq-app) .matches .league .fixture-topline {
+  grid-template-columns: minmax(0, 1fr) 36px;
+  padding-block: 5px;
+}
+:where(.arq-app) .matches .league .fixture-topline .fixture-main {
+  grid-row: 1 / span 2;
+  text-align: left;
+}
+:where(.arq-app)
+  .matches
+  .league
+  .fixture-topline
+  :is(.fixture-favorite, .fixture-toggle) {
+  grid-column: 2;
+  width: 36px;
+  min-height: 38px;
+  height: 38px;
+  z-index: 2;
+}
+:where(.arq-app) .matches .team-star {
+  grid-column: -2;
+  grid-row: 1;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 38px;
+  color: var(--muted);
+  padding: 0;
+}
+:where(.arq-app) .matches .team-star[aria-pressed="true"] {
+  color: #e29a06;
+}
+:where(.arq-app) .matches .fixture-favorite[aria-pressed="true"] {
+  color: var(--action);
+}
+.arq-app {
+  line-height: 1.35;
+  -webkit-tap-highlight-color: transparent;
+}
+.arq-app [hidden] {
+  display: none !important;
+}
+.arq-app .app-shell .menu-card .menu-card-switch {
+  width: 37px;
+  height: 20px;
+}
+.arq-app .stack {
+  display: grid;
+  gap: 14px;
+}
+.arq-app .menu-card {
+  margin: 0;
+}
+.arq-app .pn-heading h3 {
+  margin: 0;
+}
+.arq-app .matches .menu-card {
+  margin-top: 14px;
+}
+.arq-app .zero {
+  background: var(--panel);
+  border-radius: 16px;
+  border: 1px solid var(--divider);
+  color: var(--muted);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px 14px;
+  font-size: 14px;
+}
+.arq-app .zero strong {
+  font-size: 16px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.arq-app .zero > svg {
+  margin-bottom: 6px;
+  color: var(--action);
+}
+.arq-app .zero button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 42px;
+  color: var(--action);
+  font-weight: 600;
+}
+.arq-app .stand-player,
+.arq-app a.stand-row {
+  color: var(--ink);
+}
+.arq-app .fixture-extra {
+  display: grid;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 14px;
+  border-top: 1px solid var(--divider);
+  padding: 14px 6px 4px;
+}
+.arq-app .fixture-extra > * {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.arq-app .fixture-extra a {
+  min-height: 42px;
+  color: var(--action);
+  font-weight: 550;
+}
+.arq-app .fixture-extra a svg:last-child {
+  margin-left: auto;
+}
+.arq-app .matches .fixture-team-row .team-star {
+  position: relative;
+  z-index: 2;
+}
+.arq-app .menu-card-copy strong {
+  letter-spacing: normal;
+}
+.arq-app .agenda-heading strong {
+  font-variant-numeric: tabular-nums;
+}
+.arq-app .search input::-webkit-search-cancel-button {
+  display: none;
+}
+.arq-app .menu-card-copy small,
+.arq-app .menu-card-copy strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.arq-app .agenda-tools .jump {
+  color: var(--action);
+}
+.arq-app .matches .fixture-extra > div {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.arq-app .matches .fixture-team-name {
+  overflow-wrap: anywhere;
+}
+.arq-app .day-strip button[aria-pressed="true"] {
+  background: var(--action);
+}
+.arq-app .app-shell .menu-card .menu-card-row {
+  padding-bottom: 11px;
+}
+.arq-app .app-shell .menu-card .menu-card-row:last-child {
+  border-bottom: 0;
+}
+.arq-app .app-shell .menu-card .menu-card-switch[data-on="true"] i {
+  transform: translateX(17px);
+}
+.arq-app .app-shell .menu-card .menu-card-switch {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+.arq-app .app-shell .menu-card .menu-card-switch i {
+  margin: 0;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.arq-app .app-shell .menu-card .menu-card-switch[data-on="false"] i {
+  transform: none;
+}
+.arq-app .app-shell .menu-card .menu-card-switch {
+  height: 20px;
+}
+.arq-app .app-shell .menu-card .menu-card-switch i {
+  box-sizing: border-box;
 }
