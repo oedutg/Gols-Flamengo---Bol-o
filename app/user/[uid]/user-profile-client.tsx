@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import HitHistory from "./hit-history"
+import type { Acerto } from "./hit-model"
 
 type RankingItem = {
   id: string
@@ -17,7 +19,6 @@ type RankingApiResponse = {
   ranking: RankingItem[]
 }
 
-type Acerto = { confronto: string; placar: string }
 const RANKING_API_URL = "/api/ranking"
 
 function getName(player: RankingItem) {
@@ -294,84 +295,7 @@ export default function UserProfileClient({ uid }: { uid: string }) {
         </div>
       </section>
 
-      {/* HISTÓRICO DE ACERTOS */}
-      <section style={cardStyles}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", borderBottom: "1px solid var(--border-color)", paddingBottom: "12px" }}>
-          <div>
-            <h2 style={{ fontSize: "15px", fontWeight: 700, margin: 0, color: "var(--text-main)" }}>Acertos Registrados</h2>
-            <p style={{ fontSize: "11px", margin: "2px 0 0 0", color: "var(--text-muted)" }}>Placares exatos cravados pelo torcedor.</p>
-          </div>
-          <span className="pulse-badge" style={{
-            background: "rgba(204, 20, 20, 0.1)",
-            color: "var(--crf-red)",
-            fontSize: "10px",
-            fontWeight: 700,
-            padding: "4px 8px",
-            borderRadius: "6px",
-            textTransform: "uppercase",
-            border: "1px solid rgba(204, 20, 20, 0.2)"
-          }}>
-            ATIVO
-          </span>
-        </div>
-
-        {historyState === "loading" ? (
-          <p style={{color:"var(--text-muted)",fontSize:"13px"}}>Carregando acertos…</p>
-        ) : historyState === "error" ? (
-          <div role="alert" style={{color:"var(--text-muted)",fontSize:"13px"}}>
-            <p>Não foi possível consultar o histórico. Seus pontos e o total de acertos continuam registrados.</p>
-            <button type="button" onClick={() => setHistoryRevision(n=>n+1)} style={{color:"var(--crf-red)",padding:"10px 0",fontWeight:600}}>Tentar novamente</button>
-          </div>
-        ) : acertos.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "30px 10px", color: "var(--text-muted)" }}>
-            <span style={{ fontSize: "28px", display: "block", marginBottom: "8px", opacity: 0.5 }}>⚽</span>
-            <h3 style={{ fontSize: "14px", fontWeight: 600, margin: "0 0 4px 0", color: "var(--text-main)" }}>Nenhum acerto ainda</h3>
-            <p style={{ fontSize: "12px", margin: 0 }}>Os placares convertidos aparecerão listados aqui.</p>
-          </div>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-            {acertos.map((acerto, index) => (
-              <div 
-                key={`${acerto.confronto}-${acerto.placar}-${index}`} 
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "12px",
-                  padding: "12px",
-                  background: "var(--bg-input)",
-                  borderRadius: "14px",
-                  border: "1px solid rgba(255,255,255,0.02)"
-                }}
-              >
-                <div style={{
-                  width: "24px",
-                  height: "24px",
-                  borderRadius: "8px",
-                  background: "rgba(255,255,255,0.05)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "11px",
-                  fontWeight: 700,
-                  color: "var(--text-muted)"
-                }}>
-                  {index + 1}
-                </div>
-
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span style={{ color: "var(--crf-red)", fontSize: "11px" }}>⚽</span>
-                    <strong style={{ fontSize: "13px", fontWeight: 700, color: "var(--text-main)" }}>{acerto.placar || "Placar cravado"}</strong>
-                  </div>
-                  <span style={{ fontSize: "12px", color: "var(--text-muted)", display: "block", marginTop: "2px", overflowWrap: "anywhere" }}>
-                    {acerto.confronto || "Partida registrada"}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      <HitHistory hits={acertos} state={historyState} onRetry={()=>setHistoryRevision(n=>n+1)} />
     </main>
   )
 }
