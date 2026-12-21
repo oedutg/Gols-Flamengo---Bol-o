@@ -1,0 +1,57 @@
+.profile {
+  --bg-card:var(--panel);
+  --bg-input:var(--soft);
+  --text-main:var(--ink);
+  --text-muted:var(--muted);
+  --border-color:var(--divider);
+  --crf-red:var(--action);
+}
+.profile .shell {max-width:700px; padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));}
+.profile .header {gap:11px; margin-bottom:14px; justify-content:flex-start; min-height:82px;}
+.back {display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px; border-radius:50%; background:var(--panel); border:1px solid var(--divider); color:var(--ink)!important;}
+.headerCopy {flex:1; min-width:0;}
+.headerCopy h1 {font-size:27px;}
+.actions {display:flex; align-items:center; gap:6px; flex:none;}
+.actions button {display:grid; place-items:center; height:41px; width:41px; background:var(--panel); border:1px solid var(--divider); border-radius:50%; color:var(--ink);}
+.content {display:grid; gap:12px; min-width:0;}
+.identity {background:var(--panel); border:1px solid var(--divider); border-radius:18px; box-shadow:var(--surface-shadow); overflow:hidden;}
+.identityMain {display:flex; gap:16px; align-items:center; padding:21px 18px 20px;}
+.portrait {flex:none;}
+.profile .portrait > :global(.avatar) {height:76px; width:76px; font-size:25px; border:3px solid var(--active); box-shadow:0 0 0 1px var(--divider);}
+.person {min-width:0; flex:1;}
+.person h2 {font-size:clamp(20px,5vw,26px); letter-spacing:-.5px; line-height:1.2; font-weight:720; margin:0; overflow-wrap:anywhere;}
+.person p {font-size:13px; margin-top:4px; color:var(--muted);}
+.leader {display:inline-flex; align-items:center; gap:5px; border-radius:6px; background:#bd8b1820; color:#986408; font-size:12px; font-weight:650; padding:4px 7px; margin-top:8px;}
+.leader[data-rank="2"] {color:var(--muted); background:var(--soft);}
+.leader[data-rank="3"] {color:#a06433; background:#bc814022;}
+.profile[data-theme="dark"] .leader {color:#f5c96c;}
+.profile[data-theme="dark"] .leader[data-rank="2"] {color:#c8d4df;}
+.profile[data-theme="dark"] .leader[data-rank="3"] {color:#e9ae78;}
+.stats {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; border-top:1px solid var(--divider); padding:13px 0 15px;}
+.stats > div {display:flex; flex-direction:column; align-items:center; gap:6px; padding:2px 3px; min-width:0;}
+.stats > div+div {border-left:1px solid var(--divider);}
+.stats dt {display:flex; align-items:center; gap:5px; color:var(--muted); font-size:12px; font-weight:550; white-space:nowrap;}
+.stats dt svg {color:var(--action);}
+.stats dd {font-variant-numeric:tabular-nums; font-size:27px; line-height:1.2; letter-spacing:-.9px; font-weight:700; margin:0; max-width:100%; overflow-wrap:anywhere;}
+.rankingLink {background:var(--panel); border:1px solid var(--divider); border-radius:14px; min-height:54px; display:flex; align-items:center; padding:0 9px 0 14px; gap:5px; box-shadow:var(--surface-shadow);}
+.rankingLink a {display:flex; flex:1; min-width:0; gap:10px; align-items:center; color:var(--ink); font-size:14px; font-weight:600; min-height:50px;}
+.rankingLink a svg {color:var(--action);}
+.rankingLink a span:last-child {margin-left:auto; color:var(--muted); font-size:22px; font-weight:400;}
+.rankingLink button {display:grid; place-items:center; border-radius:10px; height:39px; width:39px; color:var(--action); background:var(--soft);}
+.notice {display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--panel); color:var(--muted); border:1px solid var(--divider); border-radius:12px; font-size:13px;}
+.status {display:grid; gap:8px; justify-items:center; text-align:center; border:1px solid var(--divider); background:var(--panel); border-radius:18px; padding:32px 16px; color:var(--muted); font-size:14px;}
+.status > svg {color:var(--action);}
+.status strong {color:var(--ink); font-size:16px;}
+.status button,.status a {display:flex; align-items:center; gap:7px; min-height:42px; font-weight:650; color:var(--action); margin-top:4px;}
+.spin {animation:rotate 1.25s linear infinite;}
+@keyframes rotate {to{transform:rotate(360deg)}}
+@media(max-width:370px) {
+  .profile .header {gap:7px;}
+  .back {width:34px; height:34px; flex-basis:34px;}
+  .actions {gap:4px;}
+  .actions button {width:35px;height:35px;}
+  .identityMain {padding:18px 13px;gap:12px;}
+  .profile .portrait > :global(.avatar) {width:62px;height:62px;font-size:21px;}
+  .stats dt {font-size:11px;gap:4px;}
+}
+@media(prefers-reduced-motion:reduce) {.spin{animation:none;}}
