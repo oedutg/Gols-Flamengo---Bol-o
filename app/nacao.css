@@ -2526,3 +2526,24 @@ body:has(.arq-app)::before { display: none; }
   .arq-app .month-grid { gap: 3px; }
   .arq-app .agenda-heading .calendar-toggle { font-size: 14px; }
 }
+
+/* Competition artwork: preserve the full marks and give them a readable size. */
+.arq-app .matches { --league-crest-size: 36px; }
+.arq-app .matches .league-title > .crest {
+  width: var(--league-crest-size);
+  height: var(--league-crest-size);
+  flex: 0 0 var(--league-crest-size);
+  overflow: visible;
+  padding: 0;
+  background: transparent;
+}
+.arq-app .matches .league-title > .crest img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+@media (max-width: 350px) {
+  .arq-app .matches { --league-crest-size: 32px; }
+}

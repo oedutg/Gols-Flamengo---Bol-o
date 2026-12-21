@@ -11,7 +11,7 @@ type Team = { id?: string; displayName?: string; shortDisplayName?: string; logo
 type Competitor = { id?: string; team?: Team; homeAway?: string; score?: Score }
 type Event = {
   id?: string; date?: string; timeValid?: boolean;
-  league?: { id?: string; name?: string; shortName?: string; logos?: { href?: string }[] };
+  league?: { id?: string; alternateId?: string; slug?: string; name?: string; shortName?: string; logos?: { href?: string; rel?: string[] }[] };
   competitions?: {
     date?: string; timeValid?: boolean; competitors?: Competitor[];
     status?: { displayClock?: string; type?: { name?: string; state?: string; detail?: string; description?: string; completed?: boolean } };
@@ -26,6 +26,19 @@ function secureLogo(value?: string) {
 
 function crest(t?: Team) {
   return secureLogo(t?.logos?.find(l => l.rel?.includes("default"))?.href || t?.logos?.[0]?.href || t?.logo)
+}
+
+function leagueLogo(league?: Event["league"]) {
+  if (!league) return undefined
+  const official = secureLogo(league.logos?.find(l => l.rel?.includes("default"))?.href || league.logos?.[0]?.href)
+  if (official) return official
+  // ESPN's schedule supplies the alternate league ID used by its image CDN.
+  if (league.slug === "bra.supercopa_do_brazil" || league.alternateId === "2412") {
+    // Wikimedia Commons: CBF's Supercopa Rei competition mark (no ESPN logo).
+    return "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Supercopa_Rei_logo_%282023%29.svg/250px-Supercopa_Rei_logo_%282023%29.svg.png"
+  }
+  const id = league.alternateId || league.id
+  return id && /^\d+$/.test(id) ? "https://a.espncdn.com/i/leaguelogos/soccer/500/" + id + ".png" : undefined
 }
 
 function score(v?: Score) {
@@ -52,8 +65,7 @@ function normalize(e: Event) {
     espnId: e.id, data, timeCasa, timeFora,
     logoCasaUrl: crest(home.team), logoForaUrl: crest(away.team),
     campeonato: e.league.name,
-    logoCampeonatoUrl: secureLogo(e.league.logos?.[0]?.href) ||
-      (e.league.id && /^\d+$/.test(e.league.id) ? "https://a.espncdn.com/i/leaguelogos/soccer/500/" + e.league.id + ".png" : undefined),
+    logoCampeonatoUrl: leagueLogo(e.league),
     horarioDefinido: e.timeValid !== false && c.timeValid !== false,
     estado: special ? "special" : state,
     status: special ? (status?.detail || status?.description || "A confirmar") :
