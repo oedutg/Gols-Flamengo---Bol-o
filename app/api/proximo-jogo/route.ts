@@ -76,10 +76,14 @@ async function season(year: number): Promise<Event[]> {
   return d.events
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const [year, month] = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit" }).format(new Date()).split("-").map(Number)
-    const years = month <= 3 ? [year - 1, year, year + 1] : [year, year + 1]
+    const requested = new URL(request.url).searchParams.get("ano")
+    if (requested !== null && (!/^\d{4}$/.test(requested) || Number(requested) < year - 3 || Number(requested) > year + 3)) {
+      return NextResponse.json({ok:false, error:"Ano fora do intervalo disponível"}, {status:400, headers:{"Cache-Control":"no-store"}})
+    }
+    const years = [...new Set([...(month <= 3 ? [year - 1, year, year + 1] : [year, year + 1]), ...(requested ? [Number(requested)] : [])])]
     const events = (await Promise.all(years.map(season))).flat()
     const games = [...new Map(events.map(normalize).filter((g): g is NonNullable<ReturnType<typeof normalize>> => g !== null).map(g => [g.espnId, g])).values()]
       .sort((a,b) => Date.parse(a.data) - Date.parse(b.data))

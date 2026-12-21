@@ -262,7 +262,7 @@ function Fixture({ g, saved }: { g: Game; saved: Saved }) {
     </article>
   );
 }
-function League({ items, saved }: { items: Game[]; saved: Saved }) {
+function League({ items, saved, dateLabel }: { items: Game[]; saved: Saved; dateLabel?: string }) {
   const [open, toggle] = useState(true);
   return (
     <section className="league">
@@ -278,7 +278,7 @@ function League({ items, saved }: { items: Game[]; saved: Saved }) {
         )}
         <span className="league-copy">
           <span className="league-name">{items[0].campeonato}</span>
-          <small>{items.length}</small>
+          <small>{dateLabel || items.length}</small>
         </span>
         <ChevronDown className="league-chevron" size={18} />
       </button>
@@ -292,6 +292,64 @@ function League({ items, saved }: { items: Game[]; saved: Saved }) {
     </section>
   );
 }
+function shiftMonth(month: string, n: number) {
+  const [y, m] = month.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
+}
+
+function MonthlyCalendar({month, change, select, currentDay, today, gameDays, minYear, maxYear, busy}: {
+  month: string;
+  change: (month: string) => void;
+  select: (date: string) => void;
+  currentDay: string;
+  today: string;
+  gameDays: Map<string, number>;
+  minYear: number;
+  maxYear: number;
+  busy: boolean;
+}) {
+  const [year, m] = month.split("-").map(Number);
+  const leading = new Date(Date.UTC(year, m - 1, 1)).getUTCDay();
+  const total = new Date(Date.UTC(year, m, 0)).getUTCDate();
+  const years = Array.from({length: maxYear - minYear + 1}, (_, i) => minYear + i);
+  const months = Array.from({length: 12}, (_, i) => ({
+    value: String(i + 1).padStart(2, "0"),
+    label: new Intl.DateTimeFormat("pt-BR", {month: "long", timeZone: "UTC"}).format(new Date(Date.UTC(2024, i, 1)))
+  }));
+  const formatDate = (date: string) => new Intl.DateTimeFormat("pt-BR", {dateStyle:"full", timeZone:"UTC"}).format(new Date(date + "T12:00:00Z"));
+  return (
+    <div className="month-calendar" id="month-calendar">
+      <div className="month-controls">
+        <button type="button" aria-label="Mês anterior" disabled={year === minYear && m === 1} onClick={() => change(shiftMonth(month,-1))}><ChevronLeft size={19}/></button>
+        <select aria-label="Selecionar mês" value={month.slice(5)} onChange={e => change(year + "-" + e.target.value)}>
+          {months.map(x => <option key={x.value} value={x.value}>{x.label}</option>)}
+        </select>
+        <select aria-label="Selecionar ano" value={year} onChange={e => change(e.target.value + "-" + month.slice(5))}>
+          {years.map(y => <option key={y} value={y}>{y}</option>)}
+        </select>
+        <button type="button" aria-label="Próximo mês" disabled={year === maxYear && m === 12} onClick={() => change(shiftMonth(month,1))}><ChevronRight size={19}/></button>
+      </div>
+      <div className="month-grid" aria-label="Dias do mês">
+        {["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"].map(w => <span className="month-weekday" key={w}>{w}</span>)}
+        {Array.from({length:leading},(_,i) => <span key={"blank-"+i} aria-hidden="true"/>)}
+        {Array.from({length:total},(_,i) => {
+          const date = month + "-" + String(i + 1).padStart(2,"0");
+          const count = gameDays.get(date) || 0;
+          return <button type="button" key={date} aria-label={formatDate(date) + (count ? ", " + count + (count === 1 ? " partida" : " partidas") : "")}
+            aria-pressed={date === currentDay} aria-current={date === today ? "date" : undefined}
+            className="month-day" data-game={count > 0} onClick={() => select(date)}>
+            <b>{i+1}</b><span aria-hidden="true" className="month-dot"/>
+          </button>;
+        })}
+      </div>
+      <div className="month-bottom">
+        <span role="status">{busy ? "Consultando agenda…" : <><i/> Dias com jogos</>}</span>
+        <button type="button" onClick={() => select(today)}>Hoje</button>
+      </div>
+    </div>
+  );
+}
+
 function Matches({
   savedTab,
   guide,
@@ -301,7 +359,17 @@ function Matches({
   guide: () => void;
   active: boolean;
 }) {
-  const { data, busy, error, refresh } = useFeed("/api/proximo-jogo", fixtures, active);
+  const [now, tick] = useState(0),
+    [selected, setSelected] = useState(""),
+    [query, setQuery] = useState(""),
+    [searchOpen, setSearchOpen] = useState(false),
+    [searchAll, setSearchAll] = useState(true),
+    [calendarOpen, setCalendarOpen] = useState(false),
+    [calendarMonth, setCalendarMonth] = useState("");
+  const currentYear = now ? Number(day(now).slice(0, 4)) : 0;
+  const wantedYear = Number((calendarOpen ? calendarMonth || selected : selected).slice(0,4));
+  const requestYear = wantedYear && currentYear && wantedYear !== currentYear && wantedYear !== currentYear + 1 ? wantedYear : 0;
+  const { data, busy, error, refresh } = useFeed("/api/proximo-jogo" + (requestYear ? "?ano=" + requestYear : ""), fixtures, active);
   const refreshRef = useRef(refresh);
   useEffect(() => { refreshRef.current = refresh; }, [refresh]);
   useEffect(() => {
@@ -311,10 +379,7 @@ function Matches({
     }, 60000);
     return () => clearInterval(id);
   }, [active]);
-  const [now, tick] = useState(0),
-    [selected, setSelected] = useState(""),
-    [query, setQuery] = useState(""),
-    [searchOpen, setSearchOpen] = useState(false);
+
   const [filter, setFilter] = useState(0),
     [ids, setIds] = useState<string[]>([]),
     [clubs, setClubs] = useState<string[]>([]);
@@ -357,19 +422,28 @@ function Matches({
     month: "long",
     timeZone: "UTC",
   }).format(center);
+  const minYear = currentYear - 3, maxYear = currentYear + 3;
+  const validDay = (d: string) => Number(d.slice(0,4)) >= minYear && Number(d.slice(0,4)) <= maxYear;
   function setDay(d: string) {
+    if (!validDay(d)) return;
     setSelected(d);
+    setCalendarMonth(d.slice(0,7));
+    setCalendarOpen(false);
+    if (query.trim()) setSearchAll(false);
     setFilter(0);
   }
-  const needle = query.trim().toLowerCase();
-  const daily = games.filter(
-    (g) =>
-      day(g.ms) === currentDay &&
-      [g.timeCasa, g.timeFora, g.campeonato]
-        .join(" ")
-        .toLowerCase()
-        .includes(needle),
-  );
+  const fold = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-BR");
+  const needle = fold(query.trim());
+  const globalSearch = !!needle && searchAll && !savedTab;
+  const daily = games.filter(g => (globalSearch || day(g.ms) === currentDay) &&
+    fold([g.timeCasa, g.timeFora, g.campeonato].join(" ")).includes(needle));
+  if (globalSearch) daily.sort((a,b) => {
+    const upcoming = (g: Game) => g.estado === "in" || g.ms >= now;
+    const aFuture = upcoming(a), bFuture = upcoming(b);
+    return aFuture !== bFuture ? (aFuture ? -1 : 1) : aFuture ? a.ms-b.ms : b.ms-a.ms;
+  });
+  const gameDays = new Map<string, number>();
+  for (const g of games) { const date = day(g.ms); gameDays.set(date, (gameDays.get(date) || 0)+1); }
   const favorite = (g: Game) =>
     ids.includes(g.id) ||
     clubs.includes(g.timeCasa) ||
@@ -382,8 +456,10 @@ function Matches({
   ];
   const shown = savedTab ? games.filter(favorite) : lists[filter];
   const groups = new Map<string, Game[]>();
-  for (const g of shown)
-    groups.set(g.campeonato, [...(groups.get(g.campeonato) || []), g]);
+  for (const g of shown) {
+    const key = globalSearch ? day(g.ms) + "|" + g.campeonato : g.campeonato;
+    groups.set(key, [...(groups.get(key) || []), g]);
+  }
   const next = games.find((g) => day(g.ms) > currentDay);
   const previous = games.filter((g) => day(g.ms) < currentDay).at(-1);
   return (
@@ -392,7 +468,14 @@ function Matches({
         <>
           <section className="agenda" aria-label="Agenda de partidas">
             <div className="agenda-heading">
-              <strong>{formattedDay}</strong>
+              <button type="button" className="calendar-toggle" aria-expanded={calendarOpen} aria-controls="month-calendar"
+                aria-label={calendarOpen ? "Recolher calendário" : "Expandir calendário"} onClick={() => {
+                  if (!calendarOpen) setCalendarMonth(currentDay.slice(0,7));
+                  setCalendarOpen(!calendarOpen);
+                }}>
+                <span>{formattedDay}{currentDay.slice(0,4) !== today.slice(0,4) ? " " + currentDay.slice(0,4) : ""}</span>
+                <ChevronDown size={18}/>
+              </button>
               {currentDay !== today && (
                 <button className="today-link" onClick={() => setDay(today)}>
                   Hoje
@@ -404,6 +487,7 @@ function Matches({
                 onClick={() => {
                   setSearchOpen(!searchOpen);
                   setQuery("");
+                  setSearchAll(true);
                 }}
               >
                 {searchOpen ? <X size={19} /> : <Search size={19} />}
@@ -416,9 +500,14 @@ function Matches({
                 <RefreshCw size={17} />
               </button>
             </div>
-            <div className="day-strip">
+            {calendarOpen ? (
+              <MonthlyCalendar month={calendarMonth || currentDay.slice(0,7)} change={setCalendarMonth}
+                select={setDay} currentDay={currentDay} today={today} gameDays={gameDays}
+                minYear={minYear} maxYear={maxYear} busy={busy}/>
+            ) : <div className="day-strip">
               <button
                 aria-label="Dia anterior"
+                disabled={!validDay(dateRail[1])}
                 onClick={() => setDay(dateRail[1])}
               >
                 <ChevronLeft size={18} />
@@ -433,6 +522,8 @@ function Matches({
                       timeZone: "UTC",
                     })}
                     aria-pressed={d === currentDay}
+                    disabled={!validDay(d)}
+                    data-game={gameDays.has(d)}
                     onClick={() => {
                       setDay(d);
                     }}
@@ -453,18 +544,21 @@ function Matches({
               })}
               <button
                 aria-label="Próximo dia"
+                disabled={!validDay(dateRail[3])}
                 onClick={() => setDay(dateRail[3])}
               >
                 <ChevronRight size={18} />
               </button>
-            </div>
+            </div>}
           </section>
           {searchOpen && (
-            <SearchBox
-              value={query}
-              change={setQuery}
-              label="Buscar clube ou campeonato"
-            />
+            <>
+              <SearchBox value={query} change={setQuery} label="Buscar clube ou campeonato" />
+              {!!needle && <div className="search-scope" role="group" aria-label="Data da busca">
+                <button type="button" aria-pressed={searchAll} onClick={() => {setSearchAll(true);setFilter(0)}}>Todas as datas</button>
+                <button type="button" aria-pressed={!searchAll} onClick={() => {setSearchAll(false);setFilter(0)}}>Data selecionada</button>
+              </div>}
+            </>
           )}
           <div
             className="status-tabs"
@@ -494,7 +588,7 @@ function Matches({
           </button>
         ) : (
           <>
-            {next && shown.length > 0 ? (
+            {next && shown.length > 0 && !globalSearch ? (
               <button className="jump" onClick={() => setDay(day(next.ms))}>
                 Próxima data
                 <ChevronRight size={16} />
@@ -513,7 +607,8 @@ function Matches({
         </p>
       )}
       {Array.from(groups, ([league, items]) => (
-        <League key={league} items={items} saved={saved} />
+        <League key={league} items={items} saved={saved} dateLabel={globalSearch ?
+          new Intl.DateTimeFormat("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",timeZone:zone}).format(items[0].ms) : undefined}/>
       ))}
       {!shown.length && (
         <div className="zero" role="status">
@@ -555,6 +650,8 @@ function Matches({
                   timeZone: zone,
                 })}
               </button>
+            ) : currentDay > today ? (
+              <p>A ESPN ainda não publicou partidas para esta data.</p>
             ) : previous ? (
               <button onClick={() => setDay(day(previous.ms))}>
                 Jogo anterior · {new Date(previous.ms).toLocaleDateString("pt-BR", {timeZone: zone})}
