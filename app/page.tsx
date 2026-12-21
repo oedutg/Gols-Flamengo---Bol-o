@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   CalendarDays,
   Trophy,
@@ -87,6 +87,12 @@ type Game = {
   data: string;
   ms: number;
   id: string;
+  espnId?: string;
+  estado?: "pre" | "in" | "post" | "special";
+  status?: string;
+  placarCasa?: string;
+  placarFora?: string;
+  horarioDefinido?: boolean;
 };
 function fixtures(d: (Game & { proximos?: Game[] }) | null) {
   const result = new Map<string, Game>();
@@ -98,7 +104,7 @@ function fixtures(d: (Game & { proximos?: Game[] }) | null) {
         : g.data,
     );
     if (!Number.isFinite(ms)) continue;
-    const id = [ms, g.timeCasa, g.timeFora].join("|");
+    const id = g.espnId ? "espn:" + g.espnId : [ms, g.timeCasa, g.timeFora].join("|");
     result.set(id, {
       ...g,
       id,
@@ -163,8 +169,12 @@ function Fixture({ g, saved }: { g: Game; saved: Saved }) {
     favorite = saved.ids.includes(g.id);
   const toggle = () => expand(!expanded);
   const label = g.timeCasa + " × " + g.timeFora;
+  const live = g.estado === "in";
+  const final = g.estado === "post";
+  const special = g.estado === "special";
+  const timeLabel = live ? (g.status || "Ao vivo") : final ? "FIM" : special ? (g.status || "A confirmar") : g.horarioDefinido === false ? "A definir" : hour(g.ms);
   return (
-    <article className="fixture">
+    <article className="fixture" data-state={live ? "live" : final ? "final" : special ? "special" : "scheduled"}>
       <div className="fixture-topline">
         <div className="fixture-main">
           <button
@@ -174,7 +184,7 @@ function Fixture({ g, saved }: { g: Game; saved: Saved }) {
             onClick={toggle}
           />
           <div className="fixture-time">
-            <strong>{hour(g.ms)}</strong>
+            <strong className={live ? "live" : undefined} aria-label={final ? "Finalizado" : live ? "Ao vivo: " + timeLabel : timeLabel}>{timeLabel}</strong>
             <small>
               {new Date(g.ms).toLocaleDateString("pt-BR", {
                 day: "2-digit",
@@ -186,6 +196,7 @@ function Fixture({ g, saved }: { g: Game; saved: Saved }) {
           <div className="fixture-teams">
             {[g.timeCasa, g.timeFora].map((name, i) => {
               const chosen = saved.clubs.includes(name);
+              const score = i ? g.placarFora : g.placarCasa;
               return (
                 <div className="fixture-team-row" key={i}>
                   <Avatar src={i ? g.logoForaUrl : g.logoCasaUrl} team />
@@ -200,6 +211,7 @@ function Fixture({ g, saved }: { g: Game; saved: Saved }) {
                   >
                     <Star size={16} fill={chosen ? "currentColor" : "none"} />
                   </button>
+                  {score !== undefined && <b aria-label={name + ": " + score + " gols"}>{score}</b>}
                 </div>
               );
             })}
@@ -226,7 +238,7 @@ function Fixture({ g, saved }: { g: Game; saved: Saved }) {
         <div className="fixture-extra">
           <div>
             <Clock size={16} />
-            <Timer ms={g.ms} /> · Brasília
+            {live ? "Ao vivo · " + (g.status || "") : final || special ? g.status || "Finalizado" : g.horarioDefinido === false ? "Horário a definir" : <Timer ms={g.ms} />} · Brasília
           </div>
           {g.rodada && (
             <div>
@@ -283,11 +295,22 @@ function League({ items, saved }: { items: Game[]; saved: Saved }) {
 function Matches({
   savedTab,
   guide,
+  active,
 }: {
   savedTab: boolean;
   guide: () => void;
+  active: boolean;
 }) {
-  const { data, busy, error, refresh } = useFeed("/api/proximo-jogo", fixtures);
+  const { data, busy, error, refresh } = useFeed("/api/proximo-jogo", fixtures, active);
+  const refreshRef = useRef(refresh);
+  useEffect(() => { refreshRef.current = refresh; }, [refresh]);
+  useEffect(() => {
+    if (!active) return;
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") refreshRef.current();
+    }, 60000);
+    return () => clearInterval(id);
+  }, [active]);
   const [now, tick] = useState(0),
     [selected, setSelected] = useState(""),
     [query, setQuery] = useState(""),
@@ -323,8 +346,10 @@ function Matches({
   if (!now) return null;
   const games = data || [],
     today = day(now);
-  const first = games.find((g) => g.ms > now);
-  const currentDay = selected || (first ? day(first.ms) : today);
+  const first = games.find((g) => g.ms >= now && g.estado === "pre");
+  const last = games.filter((g) => g.ms <= now).at(-1);
+  const hasToday = games.some((g) => day(g.ms) === today);
+  const currentDay = selected || (hasToday ? today : first ? day(first.ms) : last ? day(last.ms) : today);
   const center = Date.parse(currentDay + "T12:00:00Z");
   const dateRail = [-2, -1, 0, 1, 2].map((n) => day(center + n * 86400000));
   const formattedDay = new Intl.DateTimeFormat("pt-BR", {
@@ -351,8 +376,8 @@ function Matches({
     clubs.includes(g.timeFora);
   const lists = [
     daily,
-    daily.filter((g) => g.ms > now),
-    daily.filter((g) => g.ms <= now),
+    daily.filter((g) => g.estado === "pre" || (!g.estado && g.ms > now)),
+    daily.filter((g) => g.estado === "in" || g.estado === "post" || (!g.estado && g.ms <= now)),
     daily.filter(favorite),
   ];
   const shown = savedTab ? games.filter(favorite) : lists[filter];
@@ -360,6 +385,7 @@ function Matches({
   for (const g of shown)
     groups.set(g.campeonato, [...(groups.get(g.campeonato) || []), g]);
   const next = games.find((g) => day(g.ms) > currentDay);
+  const previous = games.filter((g) => day(g.ms) < currentDay).at(-1);
   return (
     <div className="matches">
       {!savedTab && (
@@ -529,8 +555,12 @@ function Matches({
                   timeZone: zone,
                 })}
               </button>
+            ) : previous ? (
+              <button onClick={() => setDay(day(previous.ms))}>
+                Jogo anterior · {new Date(previous.ms).toLocaleDateString("pt-BR", {timeZone: zone})}
+              </button>
             ) : (
-              <p>Confira os anúncios do bolão no canal.</p>
+              <p>A ESPN ainda não publicou partidas para esta data.</p>
             ))}
         </div>
       )}
@@ -547,6 +577,7 @@ function Matches({
           ))}
         </MenuCard>
       )}
+      {!savedTab && <p className="notice">Agenda e resultados: ESPN · Palpites exclusivamente pelo bot no Telegram.</p>}
       {!savedTab && <TelegramLinks guide={guide} />}
     </div>
   );
@@ -627,6 +658,7 @@ export default function Home() {
           <div hidden={page !== "games" && page !== "saved"}>
             <Matches
               savedTab={page === "saved"}
+              active={page === "games" || page === "saved"}
               guide={() => go("como-participar")}
             />
           </div>
