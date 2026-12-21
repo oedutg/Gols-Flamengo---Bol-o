@@ -9,7 +9,6 @@ type RankingItem = {
   name?: string
   pontos: number
   total: number
-  acertos: string[]
   photo_file_id?: string
 }
 
@@ -18,8 +17,8 @@ type RankingApiResponse = {
   ranking: RankingItem[]
 }
 
-const RANKING_API_URL =
-  "https://lucky-bar-5077.futvert.workers.dev/api/ranking_api"
+type Acerto = { confronto: string; placar: string }
+const RANKING_API_URL = "/api/ranking"
 
 function getName(player: RankingItem) {
   return player.nome || player.name || "Torcedor"
@@ -41,11 +40,11 @@ function Avatar({ player }: { player: RankingItem }) {
   const name = getName(player)
   const [failed, setFailed] = useState(false)
 
-  if (player.photo_file_id && !failed) {
+  if ((player.id || player.uid) && !failed) {
     return (
       <img
         className="profile-photo"
-        src={`/api/avatar?file_id=${encodeURIComponent(player.photo_file_id)}`}
+        src={`/api/avatar?uid=${encodeURIComponent(player.id || player.uid || "")}`}
         alt={name}
         draggable={false}
         onContextMenu={(event) => event.preventDefault()}
@@ -100,15 +99,22 @@ export default function UserProfileClient({ uid }: { uid: string }) {
   const [rankingPosition, setRankingPosition] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
+  const [acertos, setAcertos] = useState<Acerto[]>([])
+  const [historyState, setHistoryState] = useState<"loading" | "ready" | "error">("loading")
+  const [historyRevision, setHistoryRevision] = useState(0)
 
   useEffect(() => {
+    const controller = new AbortController()
+    setLoading(true); setError(""); setPlayer(null); setRankingPosition(null)
     async function loadUser() {
       try {
         const res = await fetch(RANKING_API_URL, {
-          cache: "no-store",
+          cache: "no-store", signal: controller.signal,
         })
+        if (!res.ok) throw Error()
 
         const data = (await res.json()) as RankingApiResponse
+        if (controller.signal.aborted) return
 
         if (!data || !Array.isArray(data.ranking)) {
           setError("A API não retornou o ranking corretamente.")
@@ -128,14 +134,28 @@ export default function UserProfileClient({ uid }: { uid: string }) {
         setPlayer(data.ranking[index])
         setRankingPosition(index + 1)
       } catch {
-        setError("Não foi possível carregar os dados do jogador.")
+        if (!controller.signal.aborted) setError("Não foi possível carregar os dados do jogador.")
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
     loadUser()
+    return () => controller.abort()
   }, [uid])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setHistoryState("loading"); setAcertos([])
+    fetch("/api/acertos?uid=" + encodeURIComponent(uid), {cache:"no-store", signal:controller.signal})
+      .then(async r => { if (!r.ok) throw Error(); return r.json() })
+      .then(d => {
+        if (!Array.isArray(d?.acertos) || !d.ok) throw Error()
+        if (!controller.signal.aborted) { setAcertos(d.acertos); setHistoryState("ready") }
+      })
+      .catch(() => { if (!controller.signal.aborted) setHistoryState("error") })
+    return () => controller.abort()
+  }, [uid, historyRevision])
 
   // Estilos inline de apoio para estruturação rápida e responsiva
   const pageStyles: React.CSSProperties = {
@@ -169,7 +189,7 @@ export default function UserProfileClient({ uid }: { uid: string }) {
   if (error) {
     return (
       <main style={pageStyles}>
-        <a href="/" style={{ color: "var(--text-muted)", fontSize: "13px", textDecoration: "none", fontWeight: 600 }}>
+        <a href="/#ranking" style={{ color: "var(--text-muted)", fontSize: "13px", textDecoration: "none", fontWeight: 600 }}>
           ← Voltar
         </a>
         <div style={{ ...cardStyles, borderLeft: "4px solid var(--crf-red)", padding: "24px 20px" }}>
@@ -183,7 +203,7 @@ export default function UserProfileClient({ uid }: { uid: string }) {
   if (!player) {
     return (
       <main style={pageStyles}>
-        <a href="/" style={{ color: "var(--text-muted)", fontSize: "13px", textDecoration: "none", fontWeight: 600 }}>
+        <a href="/#ranking" style={{ color: "var(--text-muted)", fontSize: "13px", textDecoration: "none", fontWeight: 600 }}>
           ← Voltar
         </a>
         <div style={{ ...cardStyles, borderLeft: "4px solid var(--crf-red)" }}>
@@ -195,12 +215,11 @@ export default function UserProfileClient({ uid }: { uid: string }) {
   }
 
   const name = getName(player)
-  const acertos = Array.isArray(player.acertos) ? player.acertos : []
   const isTop3 = rankingPosition && rankingPosition <= 3
 
   return (
     <main style={pageStyles}>
-      <a href="/" style={{ color: "var(--text-muted)", fontSize: "13px", textDecoration: "none", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "6px" }}>
+      <a href="/#ranking" style={{ color: "var(--text-muted)", fontSize: "13px", textDecoration: "none", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "6px" }}>
         ← Voltar ao ranking geral
       </a>
 
@@ -296,7 +315,14 @@ export default function UserProfileClient({ uid }: { uid: string }) {
           </span>
         </div>
 
-        {acertos.length === 0 ? (
+        {historyState === "loading" ? (
+          <p style={{color:"var(--text-muted)",fontSize:"13px"}}>Carregando acertos…</p>
+        ) : historyState === "error" ? (
+          <div role="alert" style={{color:"var(--text-muted)",fontSize:"13px"}}>
+            <p>Não foi possível consultar o histórico. Seus pontos e o total de acertos continuam registrados.</p>
+            <button type="button" onClick={() => setHistoryRevision(n=>n+1)} style={{color:"var(--crf-red)",padding:"10px 0",fontWeight:600}}>Tentar novamente</button>
+          </div>
+        ) : acertos.length === 0 ? (
           <div style={{ textAlign: "center", padding: "30px 10px", color: "var(--text-muted)" }}>
             <span style={{ fontSize: "28px", display: "block", marginBottom: "8px", opacity: 0.5 }}>⚽</span>
             <h3 style={{ fontSize: "14px", fontWeight: 600, margin: "0 0 4px 0", color: "var(--text-main)" }}>Nenhum acerto ainda</h3>
@@ -306,7 +332,7 @@ export default function UserProfileClient({ uid }: { uid: string }) {
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
             {acertos.map((acerto, index) => (
               <div 
-                key={`${acerto}-${index}`} 
+                key={`${acerto.confronto}-${acerto.placar}-${index}`} 
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -335,10 +361,10 @@ export default function UserProfileClient({ uid }: { uid: string }) {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                     <span style={{ color: "var(--crf-red)", fontSize: "11px" }}>⚽</span>
-                    <strong style={{ fontSize: "13px", fontWeight: 700, color: "var(--text-main)" }}>Placar Cravado</strong>
+                    <strong style={{ fontSize: "13px", fontWeight: 700, color: "var(--text-main)" }}>{acerto.placar || "Placar cravado"}</strong>
                   </div>
-                  <span style={{ fontSize: "12px", color: "var(--text-muted)", display: "block", marginTop: "2px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {acerto}
+                  <span style={{ fontSize: "12px", color: "var(--text-muted)", display: "block", marginTop: "2px", overflowWrap: "anywhere" }}>
+                    {acerto.confronto || "Partida registrada"}
                   </span>
                 </div>
               </div>
