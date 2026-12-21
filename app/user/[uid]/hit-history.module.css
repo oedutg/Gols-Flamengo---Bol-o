@@ -4,6 +4,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   box-shadow: var(--surface-shadow);
+  border-color:var(--divider);
   color: var(--text-main);
 }
 .heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
@@ -11,7 +12,7 @@
 .heading p { margin:4px 0 0; font-size:13px; color:var(--text-muted); line-height:1.4; }
 .count { flex:none; background:rgba(18,135,85,.12); color:var(--positive); padding:5px 10px; font-size:12px; font-weight:750; border-radius:99px; }
 .list { display:grid; gap:10px; }
-.match { border:1px solid var(--border-color); border-radius:14px; padding:14px; min-width:0; background:var(--bg-card); }
+.match { border:1px solid var(--border-color); border-radius:14px; padding:14px; min-width:0; background:var(--soft); border-color:var(--line); }
 .meta { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--text-muted); font-size:11px; margin-bottom:11px; line-height:1.4; }
 .competition { display:flex; align-items:center; gap:6px; min-width:0; }
 .competition span { overflow-wrap:anywhere; }
@@ -26,7 +27,7 @@
 .score { display:flex; align-items:center; justify-content:center; gap:7px; font-size:27px; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; }
 .score span { color:var(--text-muted); font-size:17px; font-weight:500; }
 .scoreLabel { font-size:11px; color:var(--text-muted); margin-top:3px; }
-.footer { display:flex; align-items:center; justify-content:center; gap:5px; font-size:11px; color:var(--positive); font-weight:650; margin-top:12px; padding-top:9px; border-top:1px solid var(--border-color); }
+.footer { display:flex; align-items:center; justify-content:center; gap:5px; font-size:11px; color:var(--positive); font-weight:650; margin-top:12px; padding-top:9px; border-top:1px solid var(--line); }
 .fallback { display:grid; gap:5px; font-size:13px; text-align:center; overflow-wrap:anywhere; }
 .fallback strong { font-size:17px; }
 .state { text-align:center; color:var(--text-muted); padding:16px 6px; font-size:13px; line-height:1.5; }
@@ -40,4 +41,11 @@
   .score { font-size:23px; gap:5px; }
   .meta { flex-wrap:wrap; }
 }
-@media(min-width:660px) { .list {grid-template-columns:repeat(2,minmax(0,1fr));} }
+@media(min-width:660px) {
+  .list {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .match {padding:12px 9px;}
+  .teams {gap:5px; grid-template-columns:minmax(0,1fr) 69px minmax(0,1fr);}
+  .scoreWrap {min-width:0;}
+  .scoreLabel {font-size:10px;}
+  .teamName {font-size:12px;overflow-wrap:normal;word-break:normal;}
+}
